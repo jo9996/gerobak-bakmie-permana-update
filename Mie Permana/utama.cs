@@ -1,0 +1,134 @@
+﻿using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Mie_Permana
+{
+    // Form Dashboard - logic saja, semua UI ada di utama.Designer.cs
+    public partial class utama : Form
+    {
+        public utama()
+        {
+            InitializeComponent(); // Load UI dari Designer.cs
+            MuatStatistik();       // Isi data dari database
+        }
+
+        // Query database dan update 3 label KPI + list transaksi
+        private void MuatStatistik()
+        {
+            try
+            {
+                lblTotalPenjualan.Text = AppData.FormatRupiah(DatabaseHelper.HitungTotalPenjualan());
+                lblTotalPesanan.Text = DatabaseHelper.HitungJumlahTransaksi().ToString();
+                lblStokMenipis.Text = DatabaseHelper.HitungStokMenipis() + " Item";
+                MuatTransaksiTerakhir();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error ambil data dashboard:\n" + ex.Message, "Error");
+            }
+        }
+
+        // Buat label dinamis di pnlListTrx untuk 5 transaksi terbaru
+        // Label dibuat runtime karena data berubah setiap saat dari database
+        private void MuatTransaksiTerakhir()
+        {
+            pnlListTrx.Controls.Clear();
+            var dt = DatabaseHelper.AmbilSemuaTransaksi();
+            int y = 4;
+            int batas = Math.Min(5, dt.Rows.Count);
+
+            for (int i = 0; i < batas; i++)
+            {
+                var row = dt.Rows[i];
+                string id = row["Id"].ToString() ?? "";
+                DateTime waktu = Convert.ToDateTime(row["Waktu"]);
+                decimal total = Convert.ToDecimal(row["Total"]);
+                bool berhasil = (row["Status"].ToString() ?? "") == "Berhasil";
+
+                pnlListTrx.Controls.Add(new Label
+                {
+                    Text = id,
+                    Location = new Point(8, y + 2),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(26, 26, 26),
+                    BackColor = Color.White
+                });
+                pnlListTrx.Controls.Add(new Label
+                {
+                    Text = waktu.ToString("yyyy-MM-dd HH:mm"),
+                    Location = new Point(8, y + 22),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 8F),
+                    ForeColor = Color.FromArgb(136, 136, 136),
+                    BackColor = Color.White
+                });
+                pnlListTrx.Controls.Add(new Label
+                {
+                    Text = AppData.FormatRupiah(total),
+                    Location = new Point(160, y + 2),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    ForeColor = berhasil ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38),
+                    BackColor = Color.White
+                });
+                y += 54;
+            }
+        }
+
+        // Dipanggil otomatis Windows saat pnlGrafik perlu digambar ulang
+        private void pnlGrafik_Paint(object sender, PaintEventArgs e)
+        {
+            GambarGrafik(e.Graphics);
+        }
+
+        // Gambar bar chart 7 hari dengan GDI+ - skala otomatis terhadap nilai tertinggi
+        private static void GambarGrafik(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            int kiri = 40, atas = 16, bawah = 220, kanan = 510;
+            int H = bawah - atas;
+
+            if (AppData.ArrDataChart == null || AppData.ArrDataChart.Length == 0) return;
+            int maks = AppData.ArrDataChart.Max();
+            if (maks == 0) maks = 1;
+
+            // Garis bantu horizontal
+            using (var penGrid = new Pen(Color.FromArgb(240, 240, 240), 1))
+                for (int i = 1; i <= 4; i++)
+                    g.DrawLine(penGrid, kiri, bawah - (int)(H * i / 4.0), kanan, bawah - (int)(H * i / 4.0));
+
+            int n = AppData.ArrDataChart.Length;
+            int bw = (kanan - kiri - (n - 1) * 12) / n;
+
+            for (int i = 0; i < n; i++)
+            {
+                float rasio = (float)AppData.ArrDataChart[i] / maks;
+                int tinggi = (int)(H * rasio * 0.88f);
+                int x = kiri + i * (bw + 12);
+                int y = bawah - tinggi;
+
+                // Bar oranye
+                using (var br = new SolidBrush(Color.FromArgb(232, 71, 10)))
+                    g.FillRectangle(br, x, y, bw, tinggi);
+
+                // Label hari di bawah bar
+                using (var bt = new SolidBrush(Color.FromArgb(136, 136, 136)))
+                    g.DrawString(AppData.ArrLabelHari[i], new Font("Segoe UI", 8F), bt,
+                        new RectangleF(x - 2, bawah + 6, bw + 4, 16),
+                        new StringFormat { Alignment = StringAlignment.Center });
+
+                // Nilai di atas bar
+                if (AppData.ArrDataChart[i] > 0)
+                    using (var bv = new SolidBrush(Color.FromArgb(232, 71, 10)))
+                        g.DrawString((AppData.ArrDataChart[i] / 1000) + "k",
+                            new Font("Segoe UI", 7.5F, FontStyle.Bold), bv,
+                            new RectangleF(x - 2, y - 18, bw + 4, 16),
+                            new StringFormat { Alignment = StringAlignment.Center });
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Compile Update="FrmCrystalReportPreview.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmProduk.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="InventoriControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="KasirControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Login.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="panelMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="PengaturanControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="RiwayatControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="utama.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>
