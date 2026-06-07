@@ -24,9 +24,31 @@ namespace Mie_Permana
         public KasirControl()
         {
             InitializeComponent();
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
             MuatProdukDariDB();
             TampilkanKategori();
             TampilkanGridMenu();
+        }
+
+        private void AturLayout()
+        {
+            FormLayoutHelper.AturJudul(lblJ, lblS);
+            FormLayoutHelper.LetakkanDuaKolom(pnlKiri, pnlKanan, this, 336, FormLayoutHelper.ContentTop);
+
+            int innerH = Math.Max(200, pnlKiri.Height - 110);
+            pnlGridMenu.SetBounds(12, 98, Math.Max(200, pnlKiri.Width - 24), innerH);
+            txtCariMenu.Width = Math.Max(200, pnlKiri.Width - 24);
+            pnlKategori.Width = Math.Max(200, pnlKiri.Width - 24);
+
+            pnlItemKeranjang.Height = Math.Max(120, pnlKanan.Height - 200);
+            pnlFooter.SetBounds(0, pnlKanan.Height - 180, pnlKanan.Width, 180);
+
+            int footerW = Math.Max(200, pnlFooter.Width - 28);
+            btnBayar.Width = footerW;
+            garisT.Width = footerW;
+            lblSubtotal.SetBounds(pnlFooter.Width - 14 - 162, 12, 162, 22);
+            lblTotal.SetBounds(pnlFooter.Width - 14 - 162, 66, 162, 28);
         }
 
         private void MuatProdukDariDB()
@@ -89,13 +111,14 @@ namespace Mie_Permana
             int cols = 3, cw = 176, ch = 148, gx = 10, gy = 10, idx = 0;
             string cari = txtCariMenu.Text.Trim().ToLower();
 
-            // === INTEGRASI LINQ 1: Filter Data Menu ===
-            // Menyaring produk berdasarkan kategori dan kata kunci secara instan
+            // === LINQ: Filter + Sort (OrderBy nama produk A-Z) ===
             var menuTerfilter = _dtProduk.AsEnumerable()
                 .Where(row =>
                     (_kategoriAktif == "Semua" || row["Kategori"].ToString() == _kategoriAktif) &&
-                    (string.IsNullOrEmpty(cari) || (row["NamaProduk"]?.ToString() ?? "").ToLower().Contains(cari))
-                ).ToList();
+                    (string.IsNullOrEmpty(cari) || (row["NamaProduk"]?.ToString() ?? "").ToLower().Contains(cari)))
+                .OrderBy(row => row["NamaProduk"]?.ToString())
+                .ThenBy(row => Convert.ToInt32(row["Harga"]))
+                .ToList();
 
             // Render UI menggunakan hasil filter dari LINQ
             foreach (var row in menuTerfilter)

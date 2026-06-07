@@ -151,6 +151,82 @@ namespace Mie_Permana
         private static string NormalisasiRupiah(decimal total) =>
             decimal.Truncate(total).ToString("0", CultureInfo.InvariantCulture);
 
+        /// <summary>Folder default untuk demo File &amp; Stream (read.txt / write.txt).</summary>
+        public static string FolderDataAplikasi =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+
+        public static string PathReadTxt => Path.Combine(FolderDataAplikasi, "read.txt");
+        public static string PathWriteTxt => Path.Combine(FolderDataAplikasi, "write.txt");
+
+        /// <summary>Baca seluruh isi file teks memakai StreamReader + FileStream.</summary>
+        public static string BacaFileTeks(string path)
+        {
+            using FileStream fs = new FileStream(
+                path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, useAsync: false);
+            using var reader = new StreamReader(fs, Encoding.UTF8);
+            return reader.ReadToEnd();
+        }
+
+        /// <summary>Tulis konten ke file teks memakai StreamWriter + FileStream.</summary>
+        public static void TulisFileTeks(string path, string konten)
+        {
+            string? folder = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(folder) && !Directory.Exists(folder))
+                Directory.CreateDirectory(folder);
+
+            using FileStream fs = new FileStream(
+                path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: false);
+            using var writer = new StreamWriter(fs, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true))
+            {
+                NewLine = "\r\n"
+            };
+            writer.Write(konten ?? string.Empty);
+            writer.Flush();
+            fs.Flush(true);
+        }
+
+        /// <summary>Baca file read.txt dari folder Data aplikasi.</summary>
+        public static string BacaReadTxt() => BacaFileTeks(PathReadTxt);
+
+        /// <summary>Tulis konten ke write.txt di folder Data aplikasi.</summary>
+        public static void TulisWriteTxt(string konten) => TulisFileTeks(PathWriteTxt, konten);
+
+        /// <summary>Pastikan read.txt ada dengan konten contoh bila belum dibuat.</summary>
+        public static void PastikanReadTxtContoh()
+        {
+            if (File.Exists(PathReadTxt)) return;
+            TulisFileTeks(PathReadTxt,
+                "=== Mie Permana — Contoh File Teks (read.txt) ===\r\n" +
+                "File ini dibaca memakai StreamReader + FileStream.\r\n" +
+                "Gunakan tombol 'Baca read.txt' di tab File & Stream.\r\n" +
+                $"Dibuat: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        }
+
+        /// <summary>Export DataTable produk ke CSV sederhana.</summary>
+        public static void TulisCsvInventori(string path, DataTable dt)
+        {
+            using FileStream fs = new FileStream(
+                path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: false);
+            using var writer = new StreamWriter(fs, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true))
+            {
+                NewLine = "\r\n"
+            };
+
+            TulisBaris(writer, "Nama Produk", "Kategori", "Harga (Rp)", "Stok", "Status");
+            foreach (DataRow row in dt.Rows)
+            {
+                int stok = Convert.ToInt32(row["Stok"]);
+                TulisBaris(writer,
+                    NormalisasiTeks(row["NamaProduk"]?.ToString()),
+                    NormalisasiTeks(row["Kategori"]?.ToString()),
+                    NormalisasiAngka(row["Harga"]),
+                    stok.ToString(CultureInfo.InvariantCulture),
+                    stok < 10 ? "Low Stock" : "In Stock");
+            }
+            writer.Flush();
+            fs.Flush(true);
+        }
+
         public static byte[] BacaFileKeByteArray(string path)
         {
             using FileStream fs = new FileStream(

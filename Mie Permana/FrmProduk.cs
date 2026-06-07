@@ -52,6 +52,8 @@ namespace Mie_Permana
                 // Mengambil nilai kolom "NamaKategori" dari semua baris, lalu mengubahnya jadi Array/List
                 var listKategori = dtKat.AsEnumerable()
                                         .Select(row => row.Field<string>("NamaKategori"))
+                                        .Where(namaKategori => !string.IsNullOrWhiteSpace(namaKategori))
+                                        .Cast<object>()
                                         .ToArray();
 
                 // Memasukkan array langsung ke ComboBox tanpa perlu looping manual

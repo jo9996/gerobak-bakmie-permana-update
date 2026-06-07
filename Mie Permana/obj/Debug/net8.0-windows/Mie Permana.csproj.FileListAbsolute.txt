@@ -424,3 +424,12 @@ c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fi
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Perm.0F4CC875.Up2Date
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.genruntimeconfig.cache
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\ref\Mie Permana.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.sourcelink.json
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanInventori_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanPenjualanKategori_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanTransaksi_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\StrukPembayaran_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanInventoriSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanPenjualanKategoriSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanTransaksiSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana CrystalReport-FileStream Fix v2\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\StrukPembayaranSchema.xsd

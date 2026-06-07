@@ -8,7 +8,11 @@
         private System.Windows.Forms.Label lblJ;
         private System.Windows.Forms.Label lblS;
         private System.Windows.Forms.Button btnTambah;
+        private System.Windows.Forms.Button btnCetakLaporan;
+        private System.Windows.Forms.Button btnExport;
         private System.Windows.Forms.TextBox txtCari;
+        private System.Windows.Forms.ComboBox cboFilterKategori;
+        private System.Windows.Forms.ComboBox cboUrut;
         private System.Windows.Forms.DataGridView dgvProduk;
 
         // Kolom DataGridView - nama dipakai di InventoriControl.cs
@@ -34,7 +38,11 @@
             lblJ = new System.Windows.Forms.Label();
             lblS = new System.Windows.Forms.Label();
             btnTambah = new System.Windows.Forms.Button();
+            btnCetakLaporan = new System.Windows.Forms.Button();
+            btnExport = new System.Windows.Forms.Button();
             txtCari = new System.Windows.Forms.TextBox();
+            cboFilterKategori = new System.Windows.Forms.ComboBox();
+            cboUrut = new System.Windows.Forms.ComboBox();
             dgvProduk = new System.Windows.Forms.DataGridView();
             colId = new System.Windows.Forms.DataGridViewTextBoxColumn();
             colNama = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -57,7 +65,7 @@
             lblJ.Name = "lblJ";
             lblJ.Size = new System.Drawing.Size(256, 46);
             lblJ.TabIndex = 0;
-            lblJ.Text = "Inventori  Stok";
+            lblJ.Text = "Inventori & Stok";
             // 
             // lblS
             // 
@@ -79,25 +87,81 @@
             btnTambah.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnTambah.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             btnTambah.ForeColor = System.Drawing.Color.White;
-            btnTambah.Location = new System.Drawing.Point(800, 36);
+            btnTambah.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnTambah.Location = new System.Drawing.Point(792, 28);
             btnTambah.Name = "btnTambah";
-            btnTambah.Size = new System.Drawing.Size(160, 38);
+            btnTambah.Size = new System.Drawing.Size(160, 34);
             btnTambah.TabIndex = 2;
             btnTambah.Text = "+ Tambah Produk";
             btnTambah.UseVisualStyleBackColor = false;
             btnTambah.Click += new System.EventHandler(btnTambah_Click);
+            // 
+            // btnCetakLaporan
+            // 
+            btnCetakLaporan.BackColor = System.Drawing.Color.White;
+            btnCetakLaporan.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnCetakLaporan.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(226, 221, 216);
+            btnCetakLaporan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnCetakLaporan.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnCetakLaporan.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnCetakLaporan.Location = new System.Drawing.Point(634, 28);
+            btnCetakLaporan.Name = "btnCetakLaporan";
+            btnCetakLaporan.Size = new System.Drawing.Size(150, 34);
+            btnCetakLaporan.TabIndex = 5;
+            btnCetakLaporan.Text = "Cetak Laporan";
+            btnCetakLaporan.UseVisualStyleBackColor = false;
+            btnCetakLaporan.Click += new System.EventHandler(btnCetakLaporan_Click);
+            // 
+            // btnExport
+            // 
+            btnExport.BackColor = System.Drawing.Color.White;
+            btnExport.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(226, 221, 216);
+            btnExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnExport.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnExport.Location = new System.Drawing.Point(516, 28);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new System.Drawing.Size(110, 34);
+            btnExport.TabIndex = 6;
+            btnExport.Text = "Export CSV";
+            btnExport.UseVisualStyleBackColor = false;
+            btnExport.Click += new System.EventHandler(btnExport_Click);
             // 
             // txtCari
             // 
             txtCari.BackColor = System.Drawing.Color.White;
             txtCari.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             txtCari.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            txtCari.Location = new System.Drawing.Point(28, 88);
+            txtCari.Location = new System.Drawing.Point(28, 86);
             txtCari.Name = "txtCari";
             txtCari.PlaceholderText = "🔍  Cari nama produk...";
-            txtCari.Size = new System.Drawing.Size(720, 29);
+            txtCari.Size = new System.Drawing.Size(300, 29);
             txtCari.TabIndex = 3;
             txtCari.TextChanged += new System.EventHandler(txtCari_TextChanged);
+            // 
+            // cboFilterKategori
+            // 
+            cboFilterKategori.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cboFilterKategori.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            cboFilterKategori.Location = new System.Drawing.Point(336, 86);
+            cboFilterKategori.Name = "cboFilterKategori";
+            cboFilterKategori.Size = new System.Drawing.Size(140, 29);
+            cboFilterKategori.TabIndex = 7;
+            cboFilterKategori.SelectedIndexChanged += new System.EventHandler(cboFilterKategori_SelectedIndexChanged);
+            // 
+            // cboUrut
+            // 
+            cboUrut.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cboUrut.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            cboUrut.Items.AddRange(new object[] {
+                "Nama (A-Z)", "Nama (Z-A)", "Harga (Terendah)", "Harga (Tertinggi)",
+                "Stok (Terendah)", "Stok (Tertinggi)"});
+            cboUrut.Location = new System.Drawing.Point(484, 86);
+            cboUrut.Name = "cboUrut";
+            cboUrut.Size = new System.Drawing.Size(190, 29);
+            cboUrut.TabIndex = 8;
+            cboUrut.SelectedIndexChanged += new System.EventHandler(cboUrut_SelectedIndexChanged);
             // 
             // dgvProduk
             // 
@@ -127,14 +191,14 @@
             dgvProduk.DefaultCellStyle = dataGridViewCellStyle2;
             dgvProduk.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             dgvProduk.GridColor = System.Drawing.Color.FromArgb(226, 221, 216);
-            dgvProduk.Location = new System.Drawing.Point(28, 132);
+            dgvProduk.Location = new System.Drawing.Point(28, 126);
             dgvProduk.MultiSelect = false;
             dgvProduk.Name = "dgvProduk";
             dgvProduk.RowHeadersVisible = false;
             dgvProduk.RowHeadersWidth = 51;
             dgvProduk.RowTemplate.Height = 44;
             dgvProduk.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            dgvProduk.Size = new System.Drawing.Size(940, 520);
+            dgvProduk.Size = new System.Drawing.Size(940, 526);
             dgvProduk.TabIndex = 4;
             dgvProduk.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(dgvProduk_CellClick);
             // 
@@ -213,7 +277,11 @@
             Controls.Add(lblJ);
             Controls.Add(lblS);
             Controls.Add(btnTambah);
+            Controls.Add(btnCetakLaporan);
+            Controls.Add(btnExport);
             Controls.Add(txtCari);
+            Controls.Add(cboFilterKategori);
+            Controls.Add(cboUrut);
             Controls.Add(dgvProduk);
             Font = new System.Drawing.Font("Segoe UI", 9.5F);
             Name = "InventoriControl";

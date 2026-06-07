@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Mie_Permana
@@ -29,8 +28,42 @@ namespace Mie_Permana
         {
             InitializeComponent();
             FormClosing += PengaturanControl_FormClosing;
-            IsiDataAwal(); // Load data toko & user dari DB ke form input
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
+            IsiDataAwal();
+            FileStreamHelper.PastikanReadTxtContoh();
+            lblFileInfo.Text = $"Folder: {FileStreamHelper.FolderDataAplikasi}";
             _dataAwalSelesai = true;
+        }
+
+        private void AturLayout()
+        {
+            FormLayoutHelper.AturJudul(lblJ, lblS);
+
+            int tabW = Math.Min(480, ClientSize.Width - FormLayoutHelper.Margin * 2);
+            pnlTab.SetBounds(FormLayoutHelper.Margin, 128, tabW, 44);
+
+            int grpTop = 184;
+            int grpH = Math.Max(280, ClientSize.Height - grpTop - FormLayoutHelper.Margin);
+            int grpW = Math.Max(400, ClientSize.Width - FormLayoutHelper.Margin * 2);
+
+            foreach (var grp in new[] { grpUmum, grpAkun, grpPrinter, grpFile })
+                grp.SetBounds(FormLayoutHelper.Margin, grpTop, grpW, grpH);
+
+            int fieldW = Math.Max(300, grpW - 40);
+            txtNamaToko.Width = fieldW;
+            txtAlamat.Width = fieldW;
+            txtTelepon.Width = fieldW;
+            txtUsername.Width = fieldW;
+            txtPassBaru.Width = fieldW;
+            txtNamaPrinter.Width = fieldW;
+            cboKertas.Width = fieldW;
+            txtIsiFile.Width = fieldW;
+
+            int btnW = Math.Min(500, fieldW);
+            btnBacaReadTxt.Width = Math.Min(150, btnW / 3);
+            btnTulisWriteTxt.SetBounds(btnBacaReadTxt.Right + 10, btnBacaReadTxt.Top, Math.Min(150, btnW / 3), btnBacaReadTxt.Height);
+            btnExportData.SetBounds(btnTulisWriteTxt.Right + 10, btnBacaReadTxt.Top, Math.Min(150, btnW / 3), btnBacaReadTxt.Height);
         }
 
         // Load data pengaturan dari DB ke textbox, sebagai nilai awal sebelum user edit
@@ -216,14 +249,13 @@ namespace Mie_Permana
         private void btnTabUmum_Click(object sender, EventArgs e) => PindahTab(0);
         private void btnTabAkun_Click(object sender, EventArgs e) => PindahTab(1);
         private void btnTabPrinter_Click(object sender, EventArgs e) => PindahTab(2);
+        private void btnTabFile_Click(object sender, EventArgs e) => PindahTab(3);
 
-        // Ganti tab aktif: highlight tombol tab yang dipilih, tampilkan panel yang sesuai
-        // Menggunakan array button & panel agar bisa di-loop tanpa if-else panjang
         private void PindahTab(int indeks)
         {
             _tabAktif = indeks;
-            Button[] arrBtn = { btnTabUmum, btnTabAkun, btnTabPrinter };
-            Panel[] arrPanel = { pnlUmum, pnlAkun, pnlPrinter };
+            Button[] arrBtn = { btnTabUmum, btnTabAkun, btnTabPrinter, btnTabFile };
+            GroupBox[] arrPanel = { grpUmum, grpAkun, grpPrinter, grpFile };
 
             for (int i = 0; i < arrBtn.Length; i++)
             {
@@ -292,6 +324,77 @@ namespace Mie_Permana
             catch (Exception ex)
             {
                 MessageBox.Show("Error simpan printer:\n" + ex.Message, "Error");
+            }
+        }
+
+        // ── File & Stream: baca read.txt (StreamReader) ───────────────────────
+        private void btnBacaReadTxt_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FileStreamHelper.PastikanReadTxtContoh();
+                string isi = FileStreamHelper.BacaReadTxt();
+                txtIsiFile.Text = isi;
+                MessageBox.Show($"Berhasil membaca read.txt\n({isi.Length} karakter)",
+                    "Baca File", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal baca read.txt:\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ── File & Stream: tulis write.txt (StreamWriter) ─────────────────────
+        private void btnTulisWriteTxt_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string konten = txtIsiFile.Text;
+                if (string.IsNullOrWhiteSpace(konten))
+                {
+                    konten = $"Data ditulis pada {DateTime.Now:yyyy-MM-dd HH:mm:ss}\r\n" +
+                             $"Oleh: {AppData.NamaPengguna}\r\n" +
+                             "Contoh ekspor teks sederhana dari Mie Permana.";
+                    txtIsiFile.Text = konten;
+                }
+
+                FileStreamHelper.TulisWriteTxt(konten);
+                byte[] verifikasi = FileStreamHelper.BacaFileKeByteArray(FileStreamHelper.PathWriteTxt);
+                MessageBox.Show(
+                    $"Berhasil menulis write.txt\n{FileStreamHelper.PathWriteTxt}\n({verifikasi.Length} byte)",
+                    "Tulis File", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal tulis write.txt:\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ── Export data sederhana ke CSV ──────────────────────────────────────
+        private void btnExportData_Click(object sender, EventArgs e)
+        {
+            using SaveFileDialog dlg = new SaveFileDialog
+            {
+                Title = "Export Data Produk",
+                Filter = "CSV Files (*.csv)|*.csv",
+                FileName = $"Export_Produk_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+                DefaultExt = "csv"
+            };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                DataTable dt = DatabaseHelper.AmbilSemuaProduk();
+                FileStreamHelper.TulisCsvInventori(dlg.FileName, dt);
+                MessageBox.Show($"Export data berhasil:\n{dlg.FileName}", "Export Berhasil",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal export data:\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

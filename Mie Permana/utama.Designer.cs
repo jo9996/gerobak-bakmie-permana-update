@@ -315,7 +315,7 @@
             // utama - setting form & tambahkan semua kontrol
             // 
             this.BackColor = System.Drawing.Color.FromArgb(245, 240, 235);
-            this.ClientSize = new System.Drawing.Size(980, 620);
+            this.ClientSize = new System.Drawing.Size(980, 680);
             this.Controls.Add(this.lblJ);
             this.Controls.Add(this.lblS);
             this.Controls.Add(this.pnlKartu1);

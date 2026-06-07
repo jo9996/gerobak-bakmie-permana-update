@@ -19,65 +19,131 @@ namespace Mie_Permana
         public RiwayatControl()
         {
             InitializeComponent();
+            cboFilterStatus.SelectedIndex = 0;
+            cboUrut.SelectedIndex = 0;
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
             dgvRiwayat.SelectionChanged += (_, _) => PerbaruiTombolAksi();
             MuatDataGrid();
         }
 
+        private void AturLayout()
+        {
+            FormLayoutHelper.AturJudul(lblJ, lblS);
+
+            int filterTop = 86;
+            int actionTop = 124;
+            int btnH = 34;
+            int right = ClientSize.Width - FormLayoutHelper.Margin;
+
+            btnCetakPenjualan.SetBounds(right - 190, actionTop, 190, btnH);
+            btnCetak.SetBounds(right - 328, actionTop, 130, btnH);
+
+            btnCetakStruk.SetBounds(FormLayoutHelper.Margin, actionTop, 130, btnH);
+            btnBatalkan.SetBounds(FormLayoutHelper.Margin + 138, actionTop, 110, btnH);
+            btnExport.SetBounds(FormLayoutHelper.Margin + 256, actionTop, 110, btnH);
+
+            int urutW = 180;
+            int statusW = 120;
+            cboUrut.SetBounds(right - urutW, filterTop, urutW, 29);
+            cboFilterStatus.SetBounds(right - urutW - 8 - statusW, filterTop, statusW, 29);
+
+            int cariW = Math.Max(180, cboFilterStatus.Left - FormLayoutHelper.Margin - 8);
+            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, 29);
+
+            int gridTop = 168;
+            dgvRiwayat.SetBounds(
+                FormLayoutHelper.Margin, gridTop,
+                Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),
+                Math.Max(200, ClientSize.Height - gridTop - FormLayoutHelper.Margin));
+        }
+
         private IWin32Window PemilikDialog() => MdiParent ?? FindForm() ?? this;
 
-        // Query transaksi dari DB dan tampilkan ke dgvRiwayat
         private void MuatDataGrid()
         {
-            dgvRiwayat.Rows.Clear();
-            _dtTransaksi = new DataTable();
-
             try
             {
                 _dtTransaksi = DatabaseHelper.AmbilSemuaTransaksi();
-
-                for (int i = 0; i < _dtTransaksi.Rows.Count; i++)
-                {
-                    DataRow row = _dtTransaksi.Rows[i];
-
-                    string   id      = row["Id"].ToString()      ?? "";
-                    DateTime waktu   = Convert.ToDateTime(row["Waktu"]);
-                    int      jmlItem = Convert.ToInt32(row["JumlahItem"]);
-                    decimal  total   = Convert.ToDecimal(row["Total"]);
-                    string   status  = row["Status"].ToString()  ?? "";
-                    bool     ok      = status == "Berhasil";
-
-                    int idx = dgvRiwayat.Rows.Add(
-                        id,
-                        waktu.ToString("yyyy-MM-dd HH:mm"),
-                        jmlItem + " Item",
-                        AppData.FormatRupiah(total),
-                        status);
-
-                    // Warnai kolom status
-                    dgvRiwayat.Rows[idx].Cells["colStatus"].Style.ForeColor =
-                        ok ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
-                    dgvRiwayat.Rows[idx].Cells["colStatus"].Style.BackColor =
-                        ok ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 226, 226);
-
-                    dgvRiwayat.Rows[idx].Cells["colId"].Style.Font    =
-                        new Font("Segoe UI", 9.5F, FontStyle.Bold);
-                    dgvRiwayat.Rows[idx].Cells["colTotal"].Style.Font =
-                        new Font("Segoe UI", 9.5F, FontStyle.Bold);
-                }
-
-                // Update label summary
-                decimal grandTotal = _dtTransaksi.AsEnumerable()
-                    .Where(r => r["Status"].ToString() == "Berhasil")
-                    .Sum(r => Convert.ToDecimal(r["Total"]));
-
-                lblS.Text = $"Total {_dtTransaksi.Rows.Count} transaksi  |  Grand Total: {AppData.FormatRupiah(grandTotal)}";
-                PerbaruiTombolAksi();
+                TampilkanKeGrid();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Error ambil riwayat:\n" + ex.Message, "Error");
             }
         }
+
+        // LINQ: search, filter status, sort — render ke grid
+        private void TampilkanKeGrid()
+        {
+            dgvRiwayat.Rows.Clear();
+            if (_dtTransaksi == null || _dtTransaksi.Rows.Count == 0)
+            {
+                lblS.Text = "Total 0 transaksi  |  Grand Total: Rp 0";
+                PerbaruiTombolAksi();
+                return;
+            }
+
+            string keyword = txtCari.Text.Trim().ToLower();
+            string filterStatus = cboFilterStatus.SelectedItem?.ToString() ?? "Semua";
+            string urut = cboUrut.SelectedItem?.ToString() ?? "Waktu (Terbaru)";
+
+            IEnumerable<DataRow> query = _dtTransaksi.AsEnumerable()
+                .Where(row =>
+                {
+                    string id = (row["Id"]?.ToString() ?? "").ToLower();
+                    string kasir = (row["Kasir"]?.ToString() ?? "").ToLower();
+                    string status = row["Status"]?.ToString() ?? "";
+                    bool cocokCari = string.IsNullOrEmpty(keyword) ||
+                        id.Contains(keyword) || kasir.Contains(keyword);
+                    bool cocokStatus = filterStatus == "Semua" ||
+                        status.Equals(filterStatus, StringComparison.OrdinalIgnoreCase);
+                    return cocokCari && cocokStatus;
+                });
+
+            query = urut switch
+            {
+                "Waktu (Terlama)" => query.OrderBy(r => Convert.ToDateTime(r["Waktu"])),
+                "Total (Terendah)" => query.OrderBy(r => Convert.ToDecimal(r["Total"])),
+                "Total (Tertinggi)" => query.OrderByDescending(r => Convert.ToDecimal(r["Total"])),
+                "Status (A-Z)" => query.OrderBy(r => r["Status"]?.ToString()),
+                _ => query.OrderByDescending(r => Convert.ToDateTime(r["Waktu"]))
+            };
+
+            var hasil = query.ToList();
+            foreach (var row in hasil)
+            {
+                string id = row["Id"].ToString() ?? "";
+                DateTime waktu = Convert.ToDateTime(row["Waktu"]);
+                int jmlItem = Convert.ToInt32(row["JumlahItem"]);
+                decimal total = Convert.ToDecimal(row["Total"]);
+                string status = row["Status"].ToString() ?? "";
+                bool ok = status == "Berhasil";
+
+                int idx = dgvRiwayat.Rows.Add(
+                    id, waktu.ToString("yyyy-MM-dd HH:mm"),
+                    jmlItem + " Item", AppData.FormatRupiah(total), status);
+
+                dgvRiwayat.Rows[idx].Cells["colStatus"].Style.ForeColor =
+                    ok ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
+                dgvRiwayat.Rows[idx].Cells["colStatus"].Style.BackColor =
+                    ok ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 226, 226);
+                dgvRiwayat.Rows[idx].Cells["colId"].Style.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                dgvRiwayat.Rows[idx].Cells["colTotal"].Style.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            }
+
+            decimal grandTotal = hasil
+                .Where(r => r["Status"].ToString() == "Berhasil")
+                .Sum(r => Convert.ToDecimal(r["Total"]));
+
+            lblS.Text = $"Menampilkan {hasil.Count} dari {_dtTransaksi.Rows.Count} transaksi  |  " +
+                        $"Grand Total: {AppData.FormatRupiah(grandTotal)}";
+            PerbaruiTombolAksi();
+        }
+
+        private void txtCari_TextChanged(object sender, EventArgs e) => TampilkanKeGrid();
+        private void cboFilterStatus_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
+        private void cboUrut_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
 
         private void PerbaruiTombolAksi()
         {
@@ -200,6 +266,37 @@ namespace Mie_Permana
             if (dgvRiwayat.CurrentRow == null || dgvRiwayat.CurrentRow.IsNewRow)
                 return null;
             return dgvRiwayat.CurrentRow.Cells["colStatus"].Value?.ToString();
+        }
+
+        // ── Laporan penjualan per kategori (Crystal Report #4) ────────────────
+        private void btnCetakPenjualan_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                AmbilInfoToko(out string namaToko, out string alamatToko, out string teleponToko);
+                using var dlg = new CetakLaporanParameterDialog();
+                if (dlg.ShowDialog(PemilikDialog()) != DialogResult.OK) return;
+
+                DateTime start = dlg.Mulai.Date;
+                DateTime end = dlg.Selesai.Date.AddDays(1).AddTicks(-1);
+
+                DataTable dtLaporan = DatabaseHelper.AmbilPenjualanPerKategori(start, end);
+                if (dtLaporan.Rows.Count == 0)
+                {
+                    MessageBox.Show("Tidak ada penjualan pada periode tersebut.",
+                        "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                string periodeText = $"Periode: {start:dd/MM/yyyy} - {dlg.Selesai:dd/MM/yyyy}";
+                CrystalReportService.CetakLaporanPenjualanKategori(
+                    dtLaporan, namaToko, alamatToko, teleponToko, periodeText, PemilikDialog());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal cetak laporan penjualan:\n" + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // ── Tombol Cetak: Crystal Report preview ──────────────────────────────

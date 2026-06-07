@@ -13,9 +13,10 @@
         private System.Windows.Forms.Button btnTabUmum;
         private System.Windows.Forms.Button btnTabAkun;
         private System.Windows.Forms.Button btnTabPrinter;
+        private System.Windows.Forms.Button btnTabFile;
 
-        // Panel konten tab Umum
-        private System.Windows.Forms.Panel pnlUmum;
+        // GroupBox konten tab Umum
+        private System.Windows.Forms.GroupBox grpUmum;
         private System.Windows.Forms.Label lblUmumTitle;
         private System.Windows.Forms.Label lblUmumSub;
         private System.Windows.Forms.Label lblNamaToko;
@@ -26,8 +27,8 @@
         private System.Windows.Forms.TextBox txtTelepon;
         private System.Windows.Forms.Button btnSimpanUmum;
 
-        // Panel konten tab Akun
-        private System.Windows.Forms.Panel pnlAkun;
+        // GroupBox konten tab Akun
+        private System.Windows.Forms.GroupBox grpAkun;
         private System.Windows.Forms.Label lblAkunTitle;
         private System.Windows.Forms.Label lblAkunSub;
         private System.Windows.Forms.Label lblUsername;
@@ -36,8 +37,8 @@
         private System.Windows.Forms.TextBox txtPassBaru;
         private System.Windows.Forms.Button btnSimpanAkun;
 
-        // Panel konten tab Printer
-        private System.Windows.Forms.Panel pnlPrinter;
+        // GroupBox konten tab Printer
+        private System.Windows.Forms.GroupBox grpPrinter;
         private System.Windows.Forms.Label lblPrinterTitle;
         private System.Windows.Forms.Label lblPrinterSub;
         private System.Windows.Forms.Label lblNamaPrinter;
@@ -45,6 +46,15 @@
         private System.Windows.Forms.Label lblKertas;
         private System.Windows.Forms.ComboBox cboKertas;
         private System.Windows.Forms.Button btnSimpanPrinter;
+
+        private System.Windows.Forms.GroupBox grpFile;
+        private System.Windows.Forms.Label lblFileTitle;
+        private System.Windows.Forms.Label lblFileSub;
+        private System.Windows.Forms.TextBox txtIsiFile;
+        private System.Windows.Forms.Button btnBacaReadTxt;
+        private System.Windows.Forms.Button btnTulisWriteTxt;
+        private System.Windows.Forms.Button btnExportData;
+        private System.Windows.Forms.Label lblFileInfo;
 
         protected override void Dispose(bool disposing)
         {
@@ -60,7 +70,8 @@
             btnTabUmum = new Button();
             btnTabAkun = new Button();
             btnTabPrinter = new Button();
-            pnlUmum = new Panel();
+            btnTabFile = new Button();
+            grpUmum = new GroupBox();
             lblUmumTitle = new Label();
             lblUmumSub = new Label();
             lblNamaToko = new Label();
@@ -70,7 +81,7 @@
             lblTelepon = new Label();
             txtTelepon = new TextBox();
             btnSimpanUmum = new Button();
-            pnlAkun = new Panel();
+            grpAkun = new GroupBox();
             lblAkunTitle = new Label();
             lblAkunSub = new Label();
             lblUsername = new Label();
@@ -78,7 +89,7 @@
             lblPassBaru = new Label();
             txtPassBaru = new TextBox();
             btnSimpanAkun = new Button();
-            pnlPrinter = new Panel();
+            grpPrinter = new GroupBox();
             lblPrinterTitle = new Label();
             lblPrinterSub = new Label();
             lblNamaPrinter = new Label();
@@ -86,10 +97,19 @@
             lblKertas = new Label();
             cboKertas = new ComboBox();
             btnSimpanPrinter = new Button();
+            grpFile = new GroupBox();
+            lblFileTitle = new Label();
+            lblFileSub = new Label();
+            txtIsiFile = new TextBox();
+            btnBacaReadTxt = new Button();
+            btnTulisWriteTxt = new Button();
+            btnExportData = new Button();
+            lblFileInfo = new Label();
             pnlTab.SuspendLayout();
-            pnlUmum.SuspendLayout();
-            pnlAkun.SuspendLayout();
-            pnlPrinter.SuspendLayout();
+            grpUmum.SuspendLayout();
+            grpAkun.SuspendLayout();
+            grpPrinter.SuspendLayout();
+            grpFile.SuspendLayout();
             SuspendLayout();
             // 
             // lblJ
@@ -122,9 +142,10 @@
             pnlTab.Controls.Add(btnTabUmum);
             pnlTab.Controls.Add(btnTabAkun);
             pnlTab.Controls.Add(btnTabPrinter);
+            pnlTab.Controls.Add(btnTabFile);
             pnlTab.Location = new Point(68, 128);
             pnlTab.Name = "pnlTab";
-            pnlTab.Size = new Size(348, 44);
+            pnlTab.Size = new Size(480, 44);
             pnlTab.TabIndex = 2;
             // 
             // btnTabUmum
@@ -175,22 +196,40 @@
             btnTabPrinter.UseVisualStyleBackColor = false;
             btnTabPrinter.Click += btnTabPrinter_Click;
             // 
-            // pnlUmum
+            // btnTabFile
             // 
-            pnlUmum.BackColor = Color.White;
-            pnlUmum.Controls.Add(lblUmumTitle);
-            pnlUmum.Controls.Add(lblUmumSub);
-            pnlUmum.Controls.Add(lblNamaToko);
-            pnlUmum.Controls.Add(txtNamaToko);
-            pnlUmum.Controls.Add(lblAlamat);
-            pnlUmum.Controls.Add(txtAlamat);
-            pnlUmum.Controls.Add(lblTelepon);
-            pnlUmum.Controls.Add(txtTelepon);
-            pnlUmum.Controls.Add(btnSimpanUmum);
-            pnlUmum.Location = new Point(68, 184);
-            pnlUmum.Name = "pnlUmum";
-            pnlUmum.Size = new Size(640, 370);
-            pnlUmum.TabIndex = 3;
+            btnTabFile.BackColor = Color.FromArgb(245, 240, 235);
+            btnTabFile.Cursor = Cursors.Hand;
+            btnTabFile.FlatAppearance.BorderSize = 0;
+            btnTabFile.FlatStyle = FlatStyle.Flat;
+            btnTabFile.Font = new Font("Segoe UI", 9.5F);
+            btnTabFile.ForeColor = Color.FromArgb(136, 136, 136);
+            btnTabFile.Location = new Point(346, 4);
+            btnTabFile.Name = "btnTabFile";
+            btnTabFile.Size = new Size(130, 36);
+            btnTabFile.TabIndex = 3;
+            btnTabFile.Text = "File & Stream";
+            btnTabFile.UseVisualStyleBackColor = false;
+            btnTabFile.Click += btnTabFile_Click;
+            // 
+            // grpUmum
+            // 
+            grpUmum.BackColor = Color.White;
+            grpUmum.Controls.Add(lblUmumTitle);
+            grpUmum.Controls.Add(lblUmumSub);
+            grpUmum.Controls.Add(lblNamaToko);
+            grpUmum.Controls.Add(txtNamaToko);
+            grpUmum.Controls.Add(lblAlamat);
+            grpUmum.Controls.Add(txtAlamat);
+            grpUmum.Controls.Add(lblTelepon);
+            grpUmum.Controls.Add(txtTelepon);
+            grpUmum.Controls.Add(btnSimpanUmum);
+            grpUmum.Location = new Point(68, 184);
+            grpUmum.Name = "grpUmum";
+            grpUmum.Size = new Size(640, 370);
+            grpUmum.TabIndex = 3;
+            grpUmum.TabStop = false;
+            grpUmum.Text = "Umum";
             // 
             // lblUmumTitle
             // 
@@ -295,21 +334,23 @@
             btnSimpanUmum.UseVisualStyleBackColor = false;
             btnSimpanUmum.Click += btnSimpanUmum_Click;
             // 
-            // pnlAkun
+            // grpAkun
             // 
-            pnlAkun.BackColor = Color.White;
-            pnlAkun.Controls.Add(lblAkunTitle);
-            pnlAkun.Controls.Add(lblAkunSub);
-            pnlAkun.Controls.Add(lblUsername);
-            pnlAkun.Controls.Add(txtUsername);
-            pnlAkun.Controls.Add(lblPassBaru);
-            pnlAkun.Controls.Add(txtPassBaru);
-            pnlAkun.Controls.Add(btnSimpanAkun);
-            pnlAkun.Location = new Point(68, 184);
-            pnlAkun.Name = "pnlAkun";
-            pnlAkun.Size = new Size(640, 320);
-            pnlAkun.TabIndex = 4;
-            pnlAkun.Visible = false;
+            grpAkun.BackColor = Color.White;
+            grpAkun.Controls.Add(lblAkunTitle);
+            grpAkun.Controls.Add(lblAkunSub);
+            grpAkun.Controls.Add(lblUsername);
+            grpAkun.Controls.Add(txtUsername);
+            grpAkun.Controls.Add(lblPassBaru);
+            grpAkun.Controls.Add(txtPassBaru);
+            grpAkun.Controls.Add(btnSimpanAkun);
+            grpAkun.Location = new Point(68, 184);
+            grpAkun.Name = "grpAkun";
+            grpAkun.Size = new Size(640, 320);
+            grpAkun.TabIndex = 4;
+            grpAkun.TabStop = false;
+            grpAkun.Text = "Akun";
+            grpAkun.Visible = false;
             // 
             // lblAkunTitle
             // 
@@ -394,21 +435,23 @@
             btnSimpanAkun.UseVisualStyleBackColor = false;
             btnSimpanAkun.Click += btnSimpanAkun_Click;
             // 
-            // pnlPrinter
+            // grpPrinter
             // 
-            pnlPrinter.BackColor = Color.White;
-            pnlPrinter.Controls.Add(lblPrinterTitle);
-            pnlPrinter.Controls.Add(lblPrinterSub);
-            pnlPrinter.Controls.Add(lblNamaPrinter);
-            pnlPrinter.Controls.Add(txtNamaPrinter);
-            pnlPrinter.Controls.Add(lblKertas);
-            pnlPrinter.Controls.Add(cboKertas);
-            pnlPrinter.Controls.Add(btnSimpanPrinter);
-            pnlPrinter.Location = new Point(68, 184);
-            pnlPrinter.Name = "pnlPrinter";
-            pnlPrinter.Size = new Size(640, 300);
-            pnlPrinter.TabIndex = 5;
-            pnlPrinter.Visible = false;
+            grpPrinter.BackColor = Color.White;
+            grpPrinter.Controls.Add(lblPrinterTitle);
+            grpPrinter.Controls.Add(lblPrinterSub);
+            grpPrinter.Controls.Add(lblNamaPrinter);
+            grpPrinter.Controls.Add(txtNamaPrinter);
+            grpPrinter.Controls.Add(lblKertas);
+            grpPrinter.Controls.Add(cboKertas);
+            grpPrinter.Controls.Add(btnSimpanPrinter);
+            grpPrinter.Location = new Point(68, 184);
+            grpPrinter.Name = "grpPrinter";
+            grpPrinter.Size = new Size(640, 300);
+            grpPrinter.TabIndex = 5;
+            grpPrinter.TabStop = false;
+            grpPrinter.Text = "Printer";
+            grpPrinter.Visible = false;
             // 
             // lblPrinterTitle
             // 
@@ -494,6 +537,110 @@
             btnSimpanPrinter.UseVisualStyleBackColor = false;
             btnSimpanPrinter.Click += btnSimpanPrinter_Click;
             // 
+            // grpFile
+            // 
+            grpFile.BackColor = Color.White;
+            grpFile.Controls.Add(lblFileTitle);
+            grpFile.Controls.Add(lblFileSub);
+            grpFile.Controls.Add(txtIsiFile);
+            grpFile.Controls.Add(btnBacaReadTxt);
+            grpFile.Controls.Add(btnTulisWriteTxt);
+            grpFile.Controls.Add(btnExportData);
+            grpFile.Controls.Add(lblFileInfo);
+            grpFile.Location = new Point(68, 184);
+            grpFile.Name = "grpFile";
+            grpFile.Size = new Size(640, 370);
+            grpFile.TabIndex = 6;
+            grpFile.TabStop = false;
+            grpFile.Text = "File & Stream";
+            grpFile.Visible = false;
+            // 
+            // lblFileTitle
+            // 
+            lblFileTitle.AutoSize = true;
+            lblFileTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblFileTitle.Location = new Point(18, 16);
+            lblFileTitle.Name = "lblFileTitle";
+            lblFileTitle.Size = new Size(200, 28);
+            lblFileTitle.TabIndex = 0;
+            lblFileTitle.Text = "File & Stream (.NET)";
+            // 
+            // lblFileSub
+            // 
+            lblFileSub.AutoSize = true;
+            lblFileSub.Font = new Font("Segoe UI", 8.5F);
+            lblFileSub.ForeColor = Color.FromArgb(136, 136, 136);
+            lblFileSub.Location = new Point(18, 44);
+            lblFileSub.Name = "lblFileSub";
+            lblFileSub.Size = new Size(420, 20);
+            lblFileSub.TabIndex = 1;
+            lblFileSub.Text = "Baca read.txt (StreamReader), tulis write.txt (StreamWriter), export data.";
+            // 
+            // txtIsiFile
+            // 
+            txtIsiFile.BorderStyle = BorderStyle.FixedSingle;
+            txtIsiFile.Font = new Font("Consolas", 9.5F);
+            txtIsiFile.Location = new Point(18, 76);
+            txtIsiFile.Multiline = true;
+            txtIsiFile.Name = "txtIsiFile";
+            txtIsiFile.ScrollBars = ScrollBars.Vertical;
+            txtIsiFile.Size = new Size(600, 200);
+            txtIsiFile.TabIndex = 2;
+            // 
+            // btnBacaReadTxt
+            // 
+            btnBacaReadTxt.BackColor = Color.White;
+            btnBacaReadTxt.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
+            btnBacaReadTxt.FlatStyle = FlatStyle.Flat;
+            btnBacaReadTxt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnBacaReadTxt.Location = new Point(18, 290);
+            btnBacaReadTxt.Name = "btnBacaReadTxt";
+            btnBacaReadTxt.Size = new Size(150, 36);
+            btnBacaReadTxt.TabIndex = 3;
+            btnBacaReadTxt.Text = "Baca read.txt";
+            btnBacaReadTxt.UseVisualStyleBackColor = false;
+            btnBacaReadTxt.Click += btnBacaReadTxt_Click;
+            // 
+            // btnTulisWriteTxt
+            // 
+            btnTulisWriteTxt.BackColor = Color.FromArgb(232, 71, 10);
+            btnTulisWriteTxt.FlatAppearance.BorderSize = 0;
+            btnTulisWriteTxt.FlatStyle = FlatStyle.Flat;
+            btnTulisWriteTxt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTulisWriteTxt.ForeColor = Color.White;
+            btnTulisWriteTxt.Location = new Point(178, 290);
+            btnTulisWriteTxt.Name = "btnTulisWriteTxt";
+            btnTulisWriteTxt.Size = new Size(150, 36);
+            btnTulisWriteTxt.TabIndex = 4;
+            btnTulisWriteTxt.Text = "Tulis write.txt";
+            btnTulisWriteTxt.UseVisualStyleBackColor = false;
+            btnTulisWriteTxt.Click += btnTulisWriteTxt_Click;
+            // 
+            // btnExportData
+            // 
+            btnExportData.BackColor = Color.White;
+            btnExportData.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
+            btnExportData.FlatStyle = FlatStyle.Flat;
+            btnExportData.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExportData.Location = new Point(338, 290);
+            btnExportData.Name = "btnExportData";
+            btnExportData.Size = new Size(150, 36);
+            btnExportData.TabIndex = 5;
+            btnExportData.Text = "Export Data CSV";
+            btnExportData.UseVisualStyleBackColor = false;
+            btnExportData.Click += btnExportData_Click;
+            // 
+            // lblFileInfo
+            // 
+            lblFileInfo.AutoSize = true;
+            lblFileInfo.Font = new Font("Segoe UI", 8F);
+            lblFileInfo.ForeColor = Color.FromArgb(136, 136, 136);
+            lblFileInfo.Location = new Point(18, 336);
+            lblFileInfo.Name = "lblFileInfo";
+            lblFileInfo.Size = new Size(200, 19);
+            lblFileInfo.TabIndex = 6;
+            lblFileInfo.Text = "Folder: Data\\read.txt, write.txt";
+            // 
             // PengaturanControl
             // 
             BackColor = Color.FromArgb(245, 240, 235);
@@ -501,19 +648,22 @@
             Controls.Add(lblJ);
             Controls.Add(lblS);
             Controls.Add(pnlTab);
-            Controls.Add(pnlUmum);
-            Controls.Add(pnlAkun);
-            Controls.Add(pnlPrinter);
+            Controls.Add(grpUmum);
+            Controls.Add(grpAkun);
+            Controls.Add(grpPrinter);
+            Controls.Add(grpFile);
             Font = new Font("Segoe UI", 9.5F);
             Name = "PengaturanControl";
             Text = "Pengaturan";
             pnlTab.ResumeLayout(false);
-            pnlUmum.ResumeLayout(false);
-            pnlUmum.PerformLayout();
-            pnlAkun.ResumeLayout(false);
-            pnlAkun.PerformLayout();
-            pnlPrinter.ResumeLayout(false);
-            pnlPrinter.PerformLayout();
+            grpUmum.ResumeLayout(false);
+            grpUmum.PerformLayout();
+            grpAkun.ResumeLayout(false);
+            grpAkun.PerformLayout();
+            grpPrinter.ResumeLayout(false);
+            grpPrinter.PerformLayout();
+            grpFile.ResumeLayout(false);
+            grpFile.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }

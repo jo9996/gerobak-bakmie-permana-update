@@ -15,7 +15,15 @@ namespace Mie_Permana
     {
         public Login()
         {
-            InitializeComponent(); // Load semua komponen UI dari Login.Designer.cs
+            InitializeComponent();
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
+        }
+
+        private void AturLayout()
+        {
+            pnlCard.Left = Math.Max(12, (ClientSize.Width - pnlCard.Width) / 2);
+            pnlCard.Top = Math.Max(12, (ClientSize.Height - pnlCard.Height) / 2);
         }
 
         // Tombol "Masuk" diklik → jalankan proses login

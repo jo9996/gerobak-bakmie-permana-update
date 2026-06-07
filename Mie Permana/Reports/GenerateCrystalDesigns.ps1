@@ -269,6 +269,161 @@ function Build-LaporanDesign {
     }
 }
 
+function Write-InventoriSchema {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    $ds = New-Object System.Data.DataSet "MiePermanaInventoriData"
+    $table = New-Object System.Data.DataTable "InventoriProduk"
+
+    [void]$table.Columns.Add("NamaProduk", [string])
+    [void]$table.Columns.Add("Kategori", [string])
+    [void]$table.Columns.Add("Harga", [int])
+    [void]$table.Columns.Add("Stok", [int])
+    [void]$table.Columns.Add("Status", [string])
+
+    $ds.Tables.Add($table) | Out-Null
+    $ds.WriteXmlSchema($Path)
+}
+
+function Write-PenjualanKategoriSchema {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    $ds = New-Object System.Data.DataSet "MiePermanaPenjualanData"
+    $table = New-Object System.Data.DataTable "PenjualanKategori"
+
+    [void]$table.Columns.Add("Kategori", [string])
+    [void]$table.Columns.Add("JumlahTransaksi", [int])
+    [void]$table.Columns.Add("TotalQty", [int])
+    [void]$table.Columns.Add("TotalPenjualan", [decimal])
+
+    $ds.Tables.Add($table) | Out-Null
+    $ds.WriteXmlSchema($Path)
+}
+
+function Build-InventoriDesign {
+    param(
+        [Parameter(Mandatory = $true)][string]$OutputPath,
+        [Parameter(Mandatory = $true)][string]$PreviewPath
+    )
+
+    $accent = New-OleColor 232 71 10
+    $ink = New-OleColor 31 31 31
+    $muted = New-OleColor 107 114 128
+    $border = New-OleColor 222 217 211
+    $success = New-OleColor 22 163 74
+    $danger = New-OleColor 220 38 38
+
+    $doc = New-ReportDocument -OutputPath $OutputPath
+    try {
+        $rcd = $doc.ReportClientDocument
+        $def = $rcd.ReportDefController.ReportDefinition
+
+        $reportHeader = $def.ReportHeaderArea.Sections[0]
+        $pageHeader = $def.PageHeaderArea.Sections[0]
+        $detail = $def.DetailArea.Sections[0]
+        $reportFooter = $def.ReportFooterArea.Sections[0]
+        $pageFooter = $def.PageFooterArea.Sections[0]
+
+        $reportHeader.Height = 2000
+        $pageHeader.Height = 430
+        $detail.Height = 340
+        $reportFooter.Height = 900
+        $pageFooter.Height = 340
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtInvAccent" -Left 0 -Top 20 -Width 11280 -Height 120 -Text "======================================================================" -FontName "Consolas" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtInvNamaToko" -Left 120 -Top 120 -Width 5200 -Height 340 -Text "GEROBAK MIE PERMANA" -FontName "Segoe UI" -FontSize 18 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtInvAlamat" -Left 120 -Top 470 -Width 6800 -Height 230 -Text "Jl. Raya Mie No. 123 | Telp. 0812-3456-7890" -FontName "Segoe UI" -FontSize 9 -Color $muted
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtInvJudul" -Left 120 -Top 860 -Width 6800 -Height 290 -Text "LAPORAN INVENTORI STOK" -FontName "Segoe UI" -FontSize 13 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtInvFilter" -Left 120 -Top 1500 -Width 4300 -Height 170 -Text "Filter kategori: Semua" -FontName "Segoe UI" -FontSize 8.5 -Color $muted
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvNo" -Left 120 -Top 165 -Width 500 -Height 150 -Text "No" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvNama" -Left 700 -Top 165 -Width 2800 -Height 150 -Text "Nama Produk" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvKat" -Left 3600 -Top 165 -Width 1500 -Height 150 -Text "Kategori" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvHarga" -Left 5300 -Top 165 -Width 1400 -Height 150 -Text "Harga" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvStok" -Left 6900 -Top 165 -Width 1100 -Height 150 -Text "Stok" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrInvStatus" -Left 8300 -Top 165 -Width 2700 -Height 150 -Text "Status" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvNo" -Left 120 -Top 85 -Width 500 -Height 150 -Text "[1]" -FontName "Segoe UI" -FontSize 9 -Color $ink
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvNama" -Left 700 -Top 85 -Width 2800 -Height 150 -Text "[Mie Ayam Original]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvKat" -Left 3600 -Top 85 -Width 1500 -Height 150 -Text "[Makanan]" -FontName "Segoe UI" -FontSize 9 -Color $ink
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvHarga" -Left 5300 -Top 85 -Width 1400 -Height 150 -Text "[Rp 15.000]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvStok" -Left 6900 -Top 85 -Width 1100 -Height 150 -Text "[50 unit]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phInvStatus" -Left 8300 -Top 85 -Width 2700 -Height 150 -Text "[In Stock]" -FontName "Segoe UI" -FontSize 9 -Color $success -Bold $true -Alignment "Right"
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportFooter -Name "txtInvRingkasan" -Left 120 -Top 130 -Width 3200 -Height 220 -Text "RINGKASAN INVENTORI" -FontName "Segoe UI" -FontSize 11 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportFooter -Name "txtInvStokInfo" -Left 7900 -Top 180 -Width 3000 -Height 160 -Text "In Stock: [n] | Low Stock: [n]" -FontName "Segoe UI" -FontSize 8.5 -Color $muted
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportFooter -Name "txtInvTotalStok" -Left 7900 -Top 390 -Width 3000 -Height 170 -Text "Total stok: [n] unit" -FontName "Segoe UI" -FontSize 9 -Color $accent -Bold $true
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageFooter -Name "txtInvFooter" -Left 120 -Top 160 -Width 5000 -Height 150 -Text "Laporan inventori — Mie Permana Crystal Report" -FontName "Segoe UI" -FontSize 8 -Color $muted
+
+        $doc.SaveAs($OutputPath)
+        Export-PreviewPdf -ReportDocument $doc -PreviewPath $PreviewPath
+    }
+    finally {
+        $doc.Close()
+        $doc.Dispose()
+    }
+}
+
+function Build-PenjualanKategoriDesign {
+    param(
+        [Parameter(Mandatory = $true)][string]$OutputPath,
+        [Parameter(Mandatory = $true)][string]$PreviewPath
+    )
+
+    $accent = New-OleColor 232 71 10
+    $ink = New-OleColor 31 31 31
+    $muted = New-OleColor 107 114 128
+    $border = New-OleColor 222 217 211
+
+    $doc = New-ReportDocument -OutputPath $OutputPath
+    try {
+        $rcd = $doc.ReportClientDocument
+        $def = $rcd.ReportDefController.ReportDefinition
+
+        $reportHeader = $def.ReportHeaderArea.Sections[0]
+        $pageHeader = $def.PageHeaderArea.Sections[0]
+        $detail = $def.DetailArea.Sections[0]
+        $reportFooter = $def.ReportFooterArea.Sections[0]
+        $pageFooter = $def.PageFooterArea.Sections[0]
+
+        $reportHeader.Height = 1900
+        $pageHeader.Height = 430
+        $detail.Height = 340
+        $reportFooter.Height = 900
+        $pageFooter.Height = 340
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtKatAccent" -Left 0 -Top 20 -Width 11280 -Height 120 -Text "======================================================================" -FontName "Consolas" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtKatNamaToko" -Left 120 -Top 120 -Width 5200 -Height 340 -Text "GEROBAK MIE PERMANA" -FontName "Segoe UI" -FontSize 18 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtKatJudul" -Left 120 -Top 860 -Width 6800 -Height 290 -Text "LAPORAN PENJUALAN PER KATEGORI" -FontName "Segoe UI" -FontSize 13 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportHeader -Name "txtKatFilter" -Left 120 -Top 1400 -Width 5000 -Height 170 -Text "Periode: 01/06/2026 - 07/06/2026" -FontName "Segoe UI" -FontSize 8.5 -Color $muted
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrKatNo" -Left 120 -Top 165 -Width 500 -Height 150 -Text "No" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrKatNama" -Left 700 -Top 165 -Width 2500 -Height 150 -Text "Kategori" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrKatTrx" -Left 3400 -Top 165 -Width 1600 -Height 150 -Text "Transaksi" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrKatQty" -Left 5200 -Top 165 -Width 1400 -Height 150 -Text "Qty Terjual" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageHeader -Name "hdrKatTotal" -Left 6900 -Top 165 -Width 4100 -Height 150 -Text "Total (Rp)" -FontName "Segoe UI" -FontSize 8.5 -Color $accent -Bold $true -Alignment "Right"
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phKatNo" -Left 120 -Top 85 -Width 500 -Height 150 -Text "[1]" -FontName "Segoe UI" -FontSize 9 -Color $ink
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phKatNama" -Left 700 -Top 85 -Width 2500 -Height 150 -Text "[Makanan]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phKatTrx" -Left 3400 -Top 85 -Width 1600 -Height 150 -Text "[12]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phKatQty" -Left 5200 -Top 85 -Width 1400 -Height 150 -Text "[48]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Alignment "Right"
+        Add-CrystalText -ReportClientDocument $rcd -Section $detail -Name "phKatTotal" -Left 6900 -Top 85 -Width 4100 -Height 150 -Text "[Rp 720.000]" -FontName "Segoe UI" -FontSize 9 -Color $ink -Bold $true -Alignment "Right"
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportFooter -Name "txtKatRingkasan" -Left 120 -Top 130 -Width 3200 -Height 220 -Text "RINGKASAN PENJUALAN" -FontName "Segoe UI" -FontSize 11 -Color $ink -Bold $true
+        Add-CrystalText -ReportClientDocument $rcd -Section $reportFooter -Name "txtKatGrand" -Left 7900 -Top 390 -Width 3000 -Height 170 -Text "Grand Total: [Rp 0]" -FontName "Segoe UI" -FontSize 9 -Color $accent -Bold $true
+
+        Add-CrystalText -ReportClientDocument $rcd -Section $pageFooter -Name "txtKatFooter" -Left 120 -Top 160 -Width 5000 -Height 150 -Text "Laporan penjualan per kategori — Mie Permana Crystal Report" -FontName "Segoe UI" -FontSize 8 -Color $muted
+
+        $doc.SaveAs($OutputPath)
+        Export-PreviewPdf -ReportDocument $doc -PreviewPath $PreviewPath
+    }
+    finally {
+        $doc.Close()
+        $doc.Dispose()
+    }
+}
+
 function Build-StrukDesign {
     param(
         [Parameter(Mandatory = $true)][string]$OutputPath,
@@ -337,20 +492,47 @@ function Build-StrukDesign {
 
 $laporanSchemaPath = Join-Path $schemaDir "LaporanTransaksiSchema.xsd"
 $strukSchemaPath = Join-Path $schemaDir "StrukPembayaranSchema.xsd"
+$inventoriSchemaPath = Join-Path $schemaDir "LaporanInventoriSchema.xsd"
+$penjualanSchemaPath = Join-Path $schemaDir "LaporanPenjualanKategoriSchema.xsd"
+
 $laporanReportPath = Join-Path $outputDir "LaporanTransaksi_Design.rpt"
 $strukReportPath = Join-Path $outputDir "StrukPembayaran_Design.rpt"
+$inventoriReportPath = Join-Path $outputDir "LaporanInventori_Design.rpt"
+$penjualanReportPath = Join-Path $outputDir "LaporanPenjualanKategori_Design.rpt"
+
 $laporanPreviewPath = Join-Path $previewDir "LaporanTransaksi_Design_Preview.pdf"
 $strukPreviewPath = Join-Path $previewDir "StrukPembayaran_Design_Preview.pdf"
+$inventoriPreviewPath = Join-Path $previewDir "LaporanInventori_Design_Preview.pdf"
+$penjualanPreviewPath = Join-Path $previewDir "LaporanPenjualanKategori_Design_Preview.pdf"
 
 Write-LaporanSchema -Path $laporanSchemaPath
 Write-StrukSchema -Path $strukSchemaPath
+Write-InventoriSchema -Path $inventoriSchemaPath
+Write-PenjualanKategoriSchema -Path $penjualanSchemaPath
+
 Build-LaporanDesign -OutputPath $laporanReportPath -PreviewPath $laporanPreviewPath
 Build-StrukDesign -OutputPath $strukReportPath -PreviewPath $strukPreviewPath
 
-Write-Host "Crystal design assets generated:"
+# Inventori & Penjualan Kategori — script terpisah (lebih cepat, tidak hang saat PDF export)
+$customizeScript = Join-Path $scriptRoot "CustomizeInventoriPenjualan.ps1"
+if (Test-Path -LiteralPath $customizeScript) {
+    & $customizeScript
+}
+else {
+    Copy-Item -LiteralPath $laporanReportPath -Destination $inventoriReportPath -Force
+    Copy-Item -LiteralPath $laporanReportPath -Destination $penjualanReportPath -Force
+}
+
+Write-Host "Crystal design assets generated (4 laporan .rpt):"
 Write-Host " - $laporanReportPath"
 Write-Host " - $strukReportPath"
+Write-Host " - $inventoriReportPath"
+Write-Host " - $penjualanReportPath"
 Write-Host " - $laporanSchemaPath"
 Write-Host " - $strukSchemaPath"
+Write-Host " - $inventoriSchemaPath"
+Write-Host " - $penjualanSchemaPath"
 Write-Host " - $laporanPreviewPath"
 Write-Host " - $strukPreviewPath"
+if (Test-Path -LiteralPath $inventoriPreviewPath) { Write-Host " - $inventoriPreviewPath" }
+if (Test-Path -LiteralPath $penjualanPreviewPath) { Write-Host " - $penjualanPreviewPath" }

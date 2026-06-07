@@ -26,6 +26,8 @@
             pnlItemKeranjang = new Panel();
             lblSubtotal = new Label();
             lblTotal = new Label();
+            lblSubtotalJudul = new Label();
+            lblTotalJudul = new Label();
             btnBayar = new Button();
             lblJ = new Label();
             lblS = new Label();
@@ -79,26 +81,50 @@
             pnlItemKeranjang.Size = new Size(336, 340);
             pnlItemKeranjang.TabIndex = 2;
             // 
+            // lblSubtotalJudul
+            // 
+            lblSubtotalJudul.AutoSize = true;
+            lblSubtotalJudul.BackColor = Color.White;
+            lblSubtotalJudul.Font = new Font("Segoe UI", 9.5F);
+            lblSubtotalJudul.ForeColor = Color.FromArgb(136, 136, 136);
+            lblSubtotalJudul.Location = new Point(14, 14);
+            lblSubtotalJudul.Name = "lblSubtotalJudul";
+            lblSubtotalJudul.Size = new Size(68, 21);
+            lblSubtotalJudul.TabIndex = 1;
+            lblSubtotalJudul.Text = "Subtotal";
+            // 
             // lblSubtotal
             // 
             lblSubtotal.BackColor = Color.White;
             lblSubtotal.Font = new Font("Segoe UI", 9.5F);
             lblSubtotal.ForeColor = Color.FromArgb(85, 85, 85);
-            lblSubtotal.Location = new Point(180, 12);
+            lblSubtotal.Location = new Point(160, 12);
             lblSubtotal.Name = "lblSubtotal";
-            lblSubtotal.Size = new Size(142, 18);
+            lblSubtotal.Size = new Size(162, 22);
             lblSubtotal.TabIndex = 2;
             lblSubtotal.Text = "Rp 0";
             lblSubtotal.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // lblTotalJudul
+            // 
+            lblTotalJudul.AutoSize = true;
+            lblTotalJudul.BackColor = Color.White;
+            lblTotalJudul.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblTotalJudul.ForeColor = Color.FromArgb(26, 26, 26);
+            lblTotalJudul.Location = new Point(14, 68);
+            lblTotalJudul.Name = "lblTotalJudul";
+            lblTotalJudul.Size = new Size(50, 23);
+            lblTotalJudul.TabIndex = 6;
+            lblTotalJudul.Text = "Total";
             // 
             // lblTotal
             // 
             lblTotal.BackColor = Color.White;
             lblTotal.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblTotal.ForeColor = Color.FromArgb(26, 26, 26);
-            lblTotal.Location = new Point(180, 66);
+            lblTotal.ForeColor = Color.FromArgb(232, 71, 10);
+            lblTotal.Location = new Point(160, 66);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(142, 28);
+            lblTotal.Size = new Size(162, 28);
             lblTotal.TabIndex = 7;
             lblTotal.Text = "Rp 0";
             lblTotal.TextAlign = ContentAlignment.MiddleRight;
@@ -112,6 +138,7 @@
             btnBayar.FlatStyle = FlatStyle.Flat;
             btnBayar.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnBayar.ForeColor = Color.White;
+            btnBayar.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             btnBayar.Location = new Point(14, 106);
             btnBayar.Name = "btnBayar";
             btnBayar.Size = new Size(308, 50);
@@ -191,8 +218,10 @@
             // 
             pnlFooter.BackColor = Color.White;
             pnlFooter.Controls.Add(garisF);
+            pnlFooter.Controls.Add(lblSubtotalJudul);
             pnlFooter.Controls.Add(lblSubtotal);
             pnlFooter.Controls.Add(garisT);
+            pnlFooter.Controls.Add(lblTotalJudul);
             pnlFooter.Controls.Add(lblTotal);
             pnlFooter.Controls.Add(btnBayar);
             pnlFooter.Location = new Point(0, 390);
@@ -244,5 +273,7 @@
         private Panel pnlFooter;
         private Panel garisF;
         private Panel garisT;
+        private Label lblSubtotalJudul;
+        private Label lblTotalJudul;
     }
 }

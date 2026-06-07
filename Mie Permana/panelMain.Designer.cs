@@ -8,7 +8,7 @@
         private System.Windows.Forms.ToolStripMenuItem menuItemMenu;
         private System.Windows.Forms.ToolStripMenuItem menuDashboard;
         private System.Windows.Forms.ToolStripMenuItem menuKasir;
-        private System.Windows.Forms.ToolStripMenuItem menuInventori;
+        private System.Windows.Forms.ToolStripMenuItem menuMasterData;
         private System.Windows.Forms.ToolStripMenuItem menuRiwayat;
         private System.Windows.Forms.ToolStripMenuItem menuPengaturan;
         private System.Windows.Forms.ToolStripSeparator menuSep;
@@ -30,7 +30,7 @@
             this.menuItemMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.menuDashboard = new System.Windows.Forms.ToolStripMenuItem();
             this.menuKasir = new System.Windows.Forms.ToolStripMenuItem();
-            this.menuInventori = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuMasterData = new System.Windows.Forms.ToolStripMenuItem();
             this.menuRiwayat = new System.Windows.Forms.ToolStripMenuItem();
             this.menuPengaturan = new System.Windows.Forms.ToolStripMenuItem();
             this.menuSep = new System.Windows.Forms.ToolStripSeparator();
@@ -78,8 +78,8 @@
             this.menuKasir.Text = "POS / Kasir";
             this.menuKasir.Click += new System.EventHandler(this.menuKasir_Click);
 
-            this.menuInventori.Text = "Inventori & Stok";
-            this.menuInventori.Click += new System.EventHandler(this.menuInventori_Click);
+            this.menuMasterData.Text = "Master Data Produk";
+            this.menuMasterData.Click += new System.EventHandler(this.menuMasterData_Click);
 
             this.menuRiwayat.Text = "Riwayat Transaksi";
             this.menuRiwayat.Click += new System.EventHandler(this.menuRiwayat_Click);
@@ -95,7 +95,7 @@
             this.menuItemMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
                 this.menuDashboard,
                 this.menuKasir,
-                this.menuInventori,
+                this.menuMasterData,
                 this.menuRiwayat,
                 this.menuPengaturan,
                 this.menuSep,
@@ -121,9 +121,10 @@
 
             this.statusStrip.Items.Add(this.lblStatus);
             this.statusStrip.BackColor = System.Drawing.Color.White;
+            this.statusStrip.Dock = System.Windows.Forms.DockStyle.Bottom;
 
-            this.Controls.Add(this.menuStrip);
             this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.menuStrip);
 
             this.menuStrip.ResumeLayout(false);
             this.ResumeLayout(false);

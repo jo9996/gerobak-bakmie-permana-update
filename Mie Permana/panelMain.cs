@@ -21,12 +21,7 @@ namespace Mie_Permana
             this.Text = "Gerobak Mie Permana - " + AppData.NamaPengguna + " (" + AppData.RolePengguna + ")";
             AturMenuBerdasarkanRole();
 
-            // Dashboard pertama kali dibuka Maximized supaya langsung penuh
-            // Saat user klik menu lain, window baru muncul di atas yang bisa di-drag
-            var dashboard = new utama();
-            dashboard.MdiParent = this;
-            dashboard.WindowState = FormWindowState.Maximized;
-            dashboard.Show();
+            BukaHalaman(new utama());
         }
 
         // Disable menu Inventori & Pengaturan untuk role Kasir
@@ -34,7 +29,7 @@ namespace Mie_Permana
         {
             if (AppData.RolePengguna == "Kasir")
             {
-                menuInventori.Enabled = false;
+                menuMasterData.Enabled = false;
                 menuPengaturan.Enabled = false;
             }
         }
@@ -45,7 +40,7 @@ namespace Mie_Permana
 
         private void menuDashboard_Click(object sender, EventArgs e) => BukaHalaman(new utama());
         private void menuKasir_Click(object sender, EventArgs e) => BukaHalaman(new KasirControl());
-        private void menuInventori_Click(object sender, EventArgs e) => BukaHalaman(new InventoriControl());
+        private void menuMasterData_Click(object sender, EventArgs e) => BukaHalaman(new InventoriControl());
         private void menuRiwayat_Click(object sender, EventArgs e) => BukaHalaman(new RiwayatControl());
         private void menuPengaturan_Click(object sender, EventArgs e) => BukaHalaman(new PengaturanControl());
 
@@ -59,12 +54,24 @@ namespace Mie_Permana
         private void menuKeluar_Click(object sender, EventArgs e) => ProsesKeluar();
 
         // ── BUKA HALAMAN (MDI CHILD) ─────────────────────────────────────────────
-        // Buka form baru sebagai child window - Normal size agar user bisa drag & resize
-        // Window lama tidak ditutup, bisa ada banyak window sekaligus
+        // Buka satu form aktif agar navigasi MDI tetap bersih dan fokus.
         private void BukaHalaman(Form frm)
         {
+            foreach (Form child in MdiChildren.ToArray())
+            {
+                if (child is PengaturanControl pengaturan)
+                    pengaturan.SimpanPerubahanBelumDisimpan();
+                child.Close();
+                if (!child.IsDisposed)
+                {
+                    frm.Dispose();
+                    return;
+                }
+            }
+
             frm.MdiParent = this;
-            frm.WindowState = FormWindowState.Normal; // Normal = ada title bar, bisa di-drag
+            frm.WindowState = FormWindowState.Maximized;
+            frm.FormBorderStyle = FormBorderStyle.None;
             frm.Show();
 
             lblStatus.Text = "  " + AppData.NamaPengguna + " (" + AppData.RolePengguna + ")"

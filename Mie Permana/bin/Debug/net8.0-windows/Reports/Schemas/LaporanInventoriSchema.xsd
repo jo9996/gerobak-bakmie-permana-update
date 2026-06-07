@@ -1,0 +1,20 @@
+<?xml version="1.0" standalone="yes"?>
+<xs:schema id="MiePermanaInventoriData" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+  <xs:element name="MiePermanaInventoriData" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="InventoriProduk">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="NamaProduk" type="xs:string" minOccurs="0" />
+              <xs:element name="Kategori" type="xs:string" minOccurs="0" />
+              <xs:element name="Harga" type="xs:int" minOccurs="0" />
+              <xs:element name="Stok" type="xs:int" minOccurs="0" />
+              <xs:element name="Status" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

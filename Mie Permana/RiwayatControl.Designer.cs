@@ -5,7 +5,11 @@
         private System.ComponentModel.IContainer components = null;
 
         private System.Windows.Forms.DataGridView dgvRiwayat;
+        private System.Windows.Forms.TextBox txtCari;
+        private System.Windows.Forms.ComboBox cboFilterStatus;
+        private System.Windows.Forms.ComboBox cboUrut;
         private System.Windows.Forms.Button btnCetak;
+        private System.Windows.Forms.Button btnCetakPenjualan;
         private System.Windows.Forms.Button btnCetakStruk;
         private System.Windows.Forms.Button btnBatalkan;
         private System.Windows.Forms.Button btnExport;
@@ -26,7 +30,11 @@
             colJumlahItem = new DataGridViewTextBoxColumn();
             colTotal = new DataGridViewTextBoxColumn();
             colStatus = new DataGridViewTextBoxColumn();
+            txtCari = new TextBox();
+            cboFilterStatus = new ComboBox();
+            cboUrut = new ComboBox();
             btnCetak = new Button();
+            btnCetakPenjualan = new Button();
             btnCetakStruk = new Button();
             btnBatalkan = new Button();
             btnExport = new Button();
@@ -67,7 +75,7 @@
             dgvRiwayat.DefaultCellStyle = dataGridViewCellStyle2;
             dgvRiwayat.Font = new Font("Segoe UI", 9.5F);
             dgvRiwayat.GridColor = Color.FromArgb(226, 221, 216);
-            dgvRiwayat.Location = new Point(28, 95);
+            dgvRiwayat.Location = new Point(28, 168);
             dgvRiwayat.MultiSelect = false;
             dgvRiwayat.Name = "dgvRiwayat";
             dgvRiwayat.ReadOnly = true;
@@ -75,7 +83,7 @@
             dgvRiwayat.RowHeadersWidth = 51;
             dgvRiwayat.RowTemplate.Height = 44;
             dgvRiwayat.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvRiwayat.Size = new Size(940, 557);
+            dgvRiwayat.Size = new Size(940, 484);
             dgvRiwayat.TabIndex = 4;
             // 
             // colId
@@ -113,21 +121,40 @@
             colStatus.Name = "colStatus";
             colStatus.ReadOnly = true;
             // 
-            // btnCetak
+            // txtCari
             // 
-            btnCetak.BackColor = Color.White;
-            btnCetak.Cursor = Cursors.Hand;
-            btnCetak.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
-            btnCetak.FlatStyle = FlatStyle.Flat;
-            btnCetak.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnCetak.ForeColor = Color.FromArgb(26, 26, 26);
-            btnCetak.Location = new Point(671, 30);
-            btnCetak.Name = "btnCetak";
-            btnCetak.Size = new Size(148, 38);
-            btnCetak.TabIndex = 2;
-            btnCetak.Text = "Cetak Laporan";
-            btnCetak.UseVisualStyleBackColor = false;
-            btnCetak.Click += btnCetak_Click;
+            txtCari.BorderStyle = BorderStyle.FixedSingle;
+            txtCari.Font = new Font("Segoe UI", 9.5F);
+            txtCari.Location = new Point(28, 86);
+            txtCari.Name = "txtCari";
+            txtCari.PlaceholderText = "🔍  Cari ID / kasir...";
+            txtCari.Size = new Size(260, 29);
+            txtCari.TabIndex = 7;
+            txtCari.TextChanged += txtCari_TextChanged;
+            // 
+            // cboFilterStatus
+            // 
+            cboFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboFilterStatus.Font = new Font("Segoe UI", 9.5F);
+            cboFilterStatus.Items.AddRange(new object[] { "Semua", "Berhasil", "Dibatalkan" });
+            cboFilterStatus.Location = new Point(296, 86);
+            cboFilterStatus.Name = "cboFilterStatus";
+            cboFilterStatus.Size = new Size(120, 29);
+            cboFilterStatus.TabIndex = 8;
+            cboFilterStatus.SelectedIndexChanged += cboFilterStatus_SelectedIndexChanged;
+            // 
+            // cboUrut
+            // 
+            cboUrut.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboUrut.Font = new Font("Segoe UI", 9.5F);
+            cboUrut.Items.AddRange(new object[] {
+                "Waktu (Terbaru)", "Waktu (Terlama)", "Total (Tertinggi)",
+                "Total (Terendah)", "Status (A-Z)" });
+            cboUrut.Location = new Point(424, 86);
+            cboUrut.Name = "cboUrut";
+            cboUrut.Size = new Size(180, 29);
+            cboUrut.TabIndex = 9;
+            cboUrut.SelectedIndexChanged += cboUrut_SelectedIndexChanged;
             // 
             // btnCetakStruk
             // 
@@ -135,11 +162,11 @@
             btnCetakStruk.Cursor = Cursors.Hand;
             btnCetakStruk.FlatAppearance.BorderColor = Color.FromArgb(232, 71, 10);
             btnCetakStruk.FlatStyle = FlatStyle.Flat;
-            btnCetakStruk.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnCetakStruk.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnCetakStruk.ForeColor = Color.FromArgb(232, 71, 10);
-            btnCetakStruk.Location = new Point(363, 30);
+            btnCetakStruk.Location = new Point(28, 124);
             btnCetakStruk.Name = "btnCetakStruk";
-            btnCetakStruk.Size = new Size(148, 38);
+            btnCetakStruk.Size = new Size(130, 34);
             btnCetakStruk.TabIndex = 5;
             btnCetakStruk.Text = "Cetak Struk";
             btnCetakStruk.UseVisualStyleBackColor = false;
@@ -151,11 +178,11 @@
             btnBatalkan.Cursor = Cursors.Hand;
             btnBatalkan.FlatAppearance.BorderColor = Color.FromArgb(220, 38, 38);
             btnBatalkan.FlatStyle = FlatStyle.Flat;
-            btnBatalkan.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnBatalkan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnBatalkan.ForeColor = Color.FromArgb(220, 38, 38);
-            btnBatalkan.Location = new Point(517, 30);
+            btnBatalkan.Location = new Point(166, 124);
             btnBatalkan.Name = "btnBatalkan";
-            btnBatalkan.Size = new Size(148, 38);
+            btnBatalkan.Size = new Size(110, 34);
             btnBatalkan.TabIndex = 6;
             btnBatalkan.Text = "Batalkan";
             btnBatalkan.UseVisualStyleBackColor = false;
@@ -167,15 +194,47 @@
             btnExport.Cursor = Cursors.Hand;
             btnExport.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
             btnExport.FlatStyle = FlatStyle.Flat;
-            btnExport.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnExport.ForeColor = Color.FromArgb(26, 26, 26);
-            btnExport.Location = new Point(820, 30);
+            btnExport.Location = new Point(284, 124);
             btnExport.Name = "btnExport";
-            btnExport.Size = new Size(148, 38);
+            btnExport.Size = new Size(110, 34);
             btnExport.TabIndex = 3;
             btnExport.Text = "Export CSV";
             btnExport.UseVisualStyleBackColor = false;
             btnExport.Click += btnExport_Click;
+            // 
+            // btnCetak
+            // 
+            btnCetak.BackColor = Color.White;
+            btnCetak.Cursor = Cursors.Hand;
+            btnCetak.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
+            btnCetak.FlatStyle = FlatStyle.Flat;
+            btnCetak.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCetak.ForeColor = Color.FromArgb(26, 26, 26);
+            btnCetak.Location = new Point(640, 124);
+            btnCetak.Name = "btnCetak";
+            btnCetak.Size = new Size(130, 34);
+            btnCetak.TabIndex = 2;
+            btnCetak.Text = "Cetak Transaksi";
+            btnCetak.UseVisualStyleBackColor = false;
+            btnCetak.Click += btnCetak_Click;
+            // 
+            // btnCetakPenjualan
+            // 
+            btnCetakPenjualan.BackColor = Color.White;
+            btnCetakPenjualan.Cursor = Cursors.Hand;
+            btnCetakPenjualan.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
+            btnCetakPenjualan.FlatStyle = FlatStyle.Flat;
+            btnCetakPenjualan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCetakPenjualan.ForeColor = Color.FromArgb(26, 26, 26);
+            btnCetakPenjualan.Location = new Point(778, 124);
+            btnCetakPenjualan.Name = "btnCetakPenjualan";
+            btnCetakPenjualan.Size = new Size(190, 34);
+            btnCetakPenjualan.TabIndex = 10;
+            btnCetakPenjualan.Text = "Cetak per Kategori";
+            btnCetakPenjualan.UseVisualStyleBackColor = false;
+            btnCetakPenjualan.Click += btnCetakPenjualan_Click;
             // 
             // lblJ
             // 
@@ -207,9 +266,13 @@
             ClientSize = new Size(980, 680);
             Controls.Add(lblJ);
             Controls.Add(lblS);
+            Controls.Add(txtCari);
+            Controls.Add(cboFilterStatus);
+            Controls.Add(cboUrut);
             Controls.Add(btnBatalkan);
             Controls.Add(btnCetakStruk);
             Controls.Add(btnCetak);
+            Controls.Add(btnCetakPenjualan);
             Controls.Add(btnExport);
             Controls.Add(dgvRiwayat);
             Font = new Font("Segoe UI", 9.5F);

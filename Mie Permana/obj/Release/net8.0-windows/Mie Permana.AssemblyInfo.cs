@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c7558e10d97d4a5081c71ff2165b53d69b450845")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c78b550285447792415d4fba343143c5f93e3dee")]
 [assembly: System.Reflection.AssemblyProductAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

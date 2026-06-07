@@ -36,6 +36,88 @@ namespace Mie_Permana
             }
         }
 
+        private static string PastikanTeksWajib(string nilai, string namaField)
+        {
+            if (string.IsNullOrWhiteSpace(nilai))
+                throw new ArgumentException($"{namaField} tidak boleh kosong.", namaField);
+            return nilai.Trim();
+        }
+
+        private static void PastikanIdValid(int id, string namaField)
+        {
+            if (id <= 0)
+                throw new ArgumentOutOfRangeException(namaField, $"{namaField} harus lebih dari 0.");
+        }
+
+        private static void ValidasiProdukInput(string nama, string kategori, int harga, int stok)
+        {
+            PastikanTeksWajib(nama, nameof(nama));
+            PastikanTeksWajib(kategori, nameof(kategori));
+            if (harga <= 0)
+                throw new ArgumentOutOfRangeException(nameof(harga), "Harga harus lebih dari 0.");
+            if (stok < 0)
+                throw new ArgumentOutOfRangeException(nameof(stok), "Stok tidak boleh negatif.");
+        }
+
+        private static void ValidasiPenggunaInput(string username, string password, string namaLengkap, string role)
+        {
+            PastikanTeksWajib(username, nameof(username));
+            PastikanTeksWajib(password, nameof(password));
+            PastikanTeksWajib(namaLengkap, nameof(namaLengkap));
+            role = PastikanTeksWajib(role, nameof(role));
+            if (username.Trim().Length < 3)
+                throw new ArgumentException("Username minimal 3 karakter.", nameof(username));
+            if (password.Trim().Length < 6)
+                throw new ArgumentException("Password minimal 6 karakter.", nameof(password));
+            if (!role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                && !role.Equals("Kasir", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Role harus Admin atau Kasir.", nameof(role));
+            }
+        }
+
+        private static void ValidasiPengaturanInput(string namaToko, string telepon)
+        {
+            PastikanTeksWajib(namaToko, nameof(namaToko));
+            if (!string.IsNullOrWhiteSpace(telepon) && telepon.Trim().Length < 6)
+                throw new ArgumentException("Nomor telepon minimal 6 karakter.", nameof(telepon));
+        }
+
+        private static void ValidasiTransaksiInput(string trxId, int penggunaId,
+            decimal total, int jumlahItem, List<ItemKeranjangDB> items)
+        {
+            PastikanTeksWajib(trxId, nameof(trxId));
+            PastikanIdValid(penggunaId, nameof(penggunaId));
+            if (total <= 0)
+                throw new ArgumentOutOfRangeException(nameof(total), "Total transaksi harus lebih dari 0.");
+            if (jumlahItem <= 0)
+                throw new ArgumentOutOfRangeException(nameof(jumlahItem), "Jumlah item harus lebih dari 0.");
+            if (items == null || items.Count == 0)
+                throw new ArgumentException("Detail transaksi tidak boleh kosong.", nameof(items));
+
+            foreach (var item in items)
+            {
+                PastikanIdValid(item.ProdukId, nameof(item.ProdukId));
+                PastikanTeksWajib(item.Nama, nameof(item.Nama));
+                if (item.Harga <= 0)
+                    throw new ArgumentOutOfRangeException(nameof(item.Harga), "Harga item harus lebih dari 0.");
+                if (item.Jumlah <= 0)
+                    throw new ArgumentOutOfRangeException(nameof(item.Jumlah), "Jumlah item harus lebih dari 0.");
+            }
+        }
+
+        private static void ValidasiDetailTransaksiInput(string transaksiId, int produkId,
+            string namaProduk, int jumlah, int hargaSatuan)
+        {
+            PastikanTeksWajib(transaksiId, nameof(transaksiId));
+            PastikanIdValid(produkId, nameof(produkId));
+            PastikanTeksWajib(namaProduk, nameof(namaProduk));
+            if (jumlah <= 0)
+                throw new ArgumentOutOfRangeException(nameof(jumlah), "Jumlah harus lebih dari 0.");
+            if (hargaSatuan <= 0)
+                throw new ArgumentOutOfRangeException(nameof(hargaSatuan), "Harga satuan harus lebih dari 0.");
+        }
+
         // ══════════════════════════════════════════════════
         //  PENGGUNA
         // ══════════════════════════════════════════════════
@@ -43,6 +125,9 @@ namespace Mie_Permana
         /// Cek login dari database (Week 9 - DataReader)
         public static DataRow? CekLogin(string username, string password)
         {
+            username = PastikanTeksWajib(username, nameof(username));
+            password = PastikanTeksWajib(password, nameof(password));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -60,6 +145,80 @@ namespace Mie_Permana
                 if (dt.Rows.Count > 0)
                     return dt.Rows[0];
                 return null;
+            }
+        }
+
+        public static DataTable AmbilSemuaPengguna()
+        {
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "SELECT Id, Username, NamaLengkap, Role FROM Pengguna ORDER BY Id";
+                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                return dt;
+            }
+        }
+
+        public static bool TambahPengguna(string username, string password, string namaLengkap, string role)
+        {
+            ValidasiPenggunaInput(username, password, namaLengkap, role);
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"INSERT INTO Pengguna (Username, Password, NamaLengkap, Role)
+                               VALUES (@username, @password, @nama, @role)";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@username", username.Trim());
+                cmd.Parameters.AddWithValue("@password", password.Trim());
+                cmd.Parameters.AddWithValue("@nama", namaLengkap.Trim());
+                cmd.Parameters.AddWithValue("@role", role.Trim());
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool UpdatePengguna(int id, string username, string namaLengkap, string role)
+        {
+            PastikanIdValid(id, nameof(id));
+            PastikanTeksWajib(username, nameof(username));
+            PastikanTeksWajib(namaLengkap, nameof(namaLengkap));
+            role = PastikanTeksWajib(role, nameof(role));
+            if (username.Trim().Length < 3)
+                throw new ArgumentException("Username minimal 3 karakter.", nameof(username));
+            if (!role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                && !role.Equals("Kasir", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Role harus Admin atau Kasir.", nameof(role));
+            }
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"UPDATE Pengguna
+                               SET Username = @username, NamaLengkap = @nama, Role = @role
+                               WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@username", username.Trim());
+                cmd.Parameters.AddWithValue("@nama", namaLengkap.Trim());
+                cmd.Parameters.AddWithValue("@role", role.Trim());
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool HapusPengguna(int id)
+        {
+            PastikanIdValid(id, nameof(id));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "DELETE FROM Pengguna WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
@@ -93,6 +252,10 @@ namespace Mie_Permana
         /// Tambah produk baru
         public static bool TambahProduk(string nama, string kategori, int harga, int stok)
         {
+            ValidasiProdukInput(nama, kategori, harga, stok);
+            nama = nama.Trim();
+            kategori = kategori.Trim();
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -115,6 +278,11 @@ namespace Mie_Permana
         /// Update produk
         public static bool UpdateProduk(int id, string nama, string kategori, int harga, int stok)
         {
+            PastikanIdValid(id, nameof(id));
+            ValidasiProdukInput(nama, kategori, harga, stok);
+            nama = nama.Trim();
+            kategori = kategori.Trim();
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -137,6 +305,8 @@ namespace Mie_Permana
         /// Hapus produk / soft delete
         public static bool HapusProduk(int id)
         {
+            PastikanIdValid(id, nameof(id));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -152,6 +322,10 @@ namespace Mie_Permana
         /// Update stok setelah transaksi
         public static void KurangiStok(int produkId, int jumlah)
         {
+            PastikanIdValid(produkId, nameof(produkId));
+            if (jumlah <= 0)
+                throw new ArgumentOutOfRangeException(nameof(jumlah), "Jumlah stok harus lebih dari 0.");
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -180,8 +354,53 @@ namespace Mie_Permana
             }
         }
 
+        public static bool TambahKategori(string namaKategori)
+        {
+            namaKategori = PastikanTeksWajib(namaKategori, nameof(namaKategori));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "INSERT INTO Kategori (NamaKategori) VALUES (@nama)";
+                using SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@nama", namaKategori);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool UpdateKategori(int id, string namaKategori)
+        {
+            PastikanIdValid(id, nameof(id));
+            namaKategori = PastikanTeksWajib(namaKategori, nameof(namaKategori));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "UPDATE Kategori SET NamaKategori = @nama WHERE Id = @id";
+                using SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@nama", namaKategori);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool HapusKategori(int id)
+        {
+            PastikanIdValid(id, nameof(id));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "DELETE FROM Kategori WHERE Id = @id";
+                using SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
         private static int AmbilKategoriId(SqlConnection conn, string namaKategori)
         {
+            namaKategori = PastikanTeksWajib(namaKategori, nameof(namaKategori));
             string sql = "SELECT Id FROM Kategori WHERE NamaKategori = @nama";
             SqlCommand cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@nama", namaKategori);
@@ -203,6 +422,8 @@ namespace Mie_Permana
         public static bool SimpanTransaksi(string trxId, int penggunaId,
             decimal total, int jumlahItem, List<ItemKeranjangDB> items)
         {
+            ValidasiTransaksiInput(trxId, penggunaId, total, jumlahItem, items);
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -273,6 +494,74 @@ namespace Mie_Permana
                 DataTable dt = new DataTable();
                 da.Fill(dt);
                 return dt;
+            }
+        }
+
+        public static DataRow? AmbilTransaksiById(string transaksiId)
+        {
+            transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"SELECT t.Id, t.Waktu, u.NamaLengkap AS Kasir,
+                               t.Total, t.JumlahItem, t.Status
+                               FROM Transaksi t
+                               INNER JOIN Pengguna u ON t.PenggunaId = u.Id
+                               WHERE t.Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", transaksiId);
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+            }
+        }
+
+        public static bool UpdateStatusTransaksi(string transaksiId, string status)
+        {
+            transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
+            status = PastikanTeksWajib(status, nameof(status));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "UPDATE Transaksi SET Status = @status WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", transaksiId);
+                cmd.Parameters.AddWithValue("@status", status);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool HapusTransaksi(string transaksiId)
+        {
+            transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                SqlTransaction trx = conn.BeginTransaction();
+                try
+                {
+                    SqlCommand cmdDetail = new SqlCommand(
+                        "DELETE FROM DetailTransaksi WHERE TransaksiId = @id", conn, trx);
+                    cmdDetail.Parameters.AddWithValue("@id", transaksiId);
+                    cmdDetail.ExecuteNonQuery();
+
+                    SqlCommand cmdHeader = new SqlCommand(
+                        "DELETE FROM Transaksi WHERE Id = @id", conn, trx);
+                    cmdHeader.Parameters.AddWithValue("@id", transaksiId);
+                    bool ok = cmdHeader.ExecuteNonQuery() > 0;
+
+                    trx.Commit();
+                    return ok;
+                }
+                catch
+                {
+                    trx.Rollback();
+                    throw;
+                }
             }
         }
 
@@ -453,8 +742,33 @@ namespace Mie_Permana
             }
         }
 
+        public static int TambahPengaturan(string namaToko, string alamat, string telepon)
+        {
+            ValidasiPengaturanInput(namaToko, telepon);
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                PastikanSkemaPengaturan();
+                string sql = @"INSERT INTO Pengaturan (NamaToko, Alamat, Telepon)
+                               OUTPUT INSERTED.Id
+                               VALUES (@nama, @alamat, @telp)";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@nama", namaToko.Trim());
+                cmd.Parameters.AddWithValue("@alamat", alamat.Trim());
+                cmd.Parameters.AddWithValue("@telp", telepon.Trim());
+                object? hasil = cmd.ExecuteScalar();
+                return hasil == null || hasil == DBNull.Value ? 0 : Convert.ToInt32(hasil);
+            }
+        }
+
         public static bool SimpanPengaturan(string namaToko, string alamat, string telepon)
         {
+            ValidasiPengaturanInput(namaToko, telepon);
+            namaToko = namaToko.Trim();
+            alamat = alamat.Trim();
+            telepon = telepon.Trim();
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -471,8 +785,25 @@ namespace Mie_Permana
             }
         }
 
+        public static bool HapusPengaturan(int id)
+        {
+            PastikanIdValid(id, nameof(id));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "DELETE FROM Pengaturan WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
         public static bool SimpanPengaturanPrinter(string namaPrinter, string ukuranKertas)
         {
+            ukuranKertas = PastikanTeksWajib(ukuranKertas, nameof(ukuranKertas));
+            namaPrinter = namaPrinter.Trim();
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -490,6 +821,11 @@ namespace Mie_Permana
 
         public static bool UpdatePasswordPengguna(int penggunaId, string passwordBaru)
         {
+            PastikanIdValid(penggunaId, nameof(penggunaId));
+            passwordBaru = PastikanTeksWajib(passwordBaru, nameof(passwordBaru));
+            if (passwordBaru.Length < 6)
+                throw new ArgumentException("Password baru minimal 6 karakter.", nameof(passwordBaru));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -665,6 +1001,36 @@ namespace Mie_Permana
             }
         }
 
+        /// <summary>Ringkasan penjualan per kategori dalam rentang tanggal (untuk Crystal Report).</summary>
+        public static DataTable AmbilPenjualanPerKategori(DateTime mulai, DateTime selesai)
+        {
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"SELECT k.NamaKategori AS Kategori,
+                               COUNT(DISTINCT dt.TransaksiId) AS JumlahTransaksi,
+                               SUM(dt.Jumlah) AS TotalQty,
+                               SUM(dt.Subtotal) AS TotalPenjualan
+                               FROM DetailTransaksi dt
+                               INNER JOIN Produk p ON dt.ProdukId = p.Id
+                               INNER JOIN Kategori k ON p.KategoriId = k.Id
+                               INNER JOIN Transaksi t ON dt.TransaksiId = t.Id
+                               WHERE t.Status = 'Berhasil'
+                                 AND t.Waktu >= @mulai AND t.Waktu <= @selesai
+                               GROUP BY k.NamaKategori
+                               ORDER BY TotalPenjualan DESC";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@mulai", mulai);
+                cmd.Parameters.AddWithValue("@selesai", selesai);
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                return dt;
+            }
+        }
+
         // ══════════════════════════════════════════════════
         //  ARSIP LAPORAN — FileStream → VARBINARY(MAX) / FILESTREAM
         // ══════════════════════════════════════════════════
@@ -674,6 +1040,12 @@ namespace Mie_Permana
         /// </summary>
         public static int SimpanArsipLaporan(string namaFile, string jenisFile, int penggunaId, byte[] isiFile)
         {
+            namaFile = PastikanTeksWajib(namaFile, nameof(namaFile));
+            jenisFile = PastikanTeksWajib(jenisFile, nameof(jenisFile));
+            PastikanIdValid(penggunaId, nameof(penggunaId));
+            if (isiFile == null || isiFile.Length == 0)
+                throw new ArgumentException("Isi file laporan tidak boleh kosong.", nameof(isiFile));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -698,6 +1070,8 @@ namespace Mie_Permana
         /// </summary>
         public static byte[]? AmbilArsipLaporan(int arsipId)
         {
+            PastikanIdValid(arsipId, nameof(arsipId));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -730,6 +1104,40 @@ namespace Mie_Permana
                 DataTable dt = new DataTable();
                 da.Fill(dt);
                 return dt;
+            }
+        }
+
+        public static bool UpdateMetadataArsipLaporan(int arsipId, string namaFile, string jenisFile)
+        {
+            PastikanIdValid(arsipId, nameof(arsipId));
+            namaFile = PastikanTeksWajib(namaFile, nameof(namaFile));
+            jenisFile = PastikanTeksWajib(jenisFile, nameof(jenisFile));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"UPDATE LaporanArsip
+                               SET NamaFile = @nama, JenisFile = @jenis
+                               WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", arsipId);
+                cmd.Parameters.AddWithValue("@nama", namaFile);
+                cmd.Parameters.AddWithValue("@jenis", jenisFile);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool HapusArsipLaporan(int arsipId)
+        {
+            PastikanIdValid(arsipId, nameof(arsipId));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "DELETE FROM LaporanArsip WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", arsipId);
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
@@ -799,6 +1207,8 @@ namespace Mie_Permana
         /// Kolom: NamaProduk, Jumlah, HargaSatuan, Subtotal
         public static DataTable AmbilDetailTransaksi(string transaksiId)
         {
+            transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
+
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
@@ -815,6 +1225,71 @@ namespace Mie_Permana
                 DataTable dt = new DataTable();
                 da.Fill(dt);
                 return dt;
+            }
+        }
+
+        public static int TambahDetailTransaksi(string transaksiId, int produkId,
+            string namaProduk, int jumlah, int hargaSatuan)
+        {
+            ValidasiDetailTransaksiInput(transaksiId, produkId, namaProduk, jumlah, hargaSatuan);
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"INSERT INTO DetailTransaksi
+                               (TransaksiId, ProdukId, NamaProduk, Jumlah, HargaSatuan, Subtotal)
+                               OUTPUT INSERTED.Id
+                               VALUES (@trxId, @produkId, @nama, @jumlah, @harga, @subtotal)";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@trxId", transaksiId.Trim());
+                cmd.Parameters.AddWithValue("@produkId", produkId);
+                cmd.Parameters.AddWithValue("@nama", namaProduk.Trim());
+                cmd.Parameters.AddWithValue("@jumlah", jumlah);
+                cmd.Parameters.AddWithValue("@harga", hargaSatuan);
+                cmd.Parameters.AddWithValue("@subtotal", jumlah * hargaSatuan);
+                object? hasil = cmd.ExecuteScalar();
+                return hasil == null || hasil == DBNull.Value ? 0 : Convert.ToInt32(hasil);
+            }
+        }
+
+        public static bool UpdateDetailTransaksi(int id, int produkId,
+            string namaProduk, int jumlah, int hargaSatuan)
+        {
+            PastikanIdValid(id, nameof(id));
+            ValidasiDetailTransaksiInput("TRX-VALIDASI", produkId, namaProduk, jumlah, hargaSatuan);
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"UPDATE DetailTransaksi
+                               SET ProdukId = @produkId,
+                                   NamaProduk = @nama,
+                                   Jumlah = @jumlah,
+                                   HargaSatuan = @harga,
+                                   Subtotal = @subtotal
+                               WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@produkId", produkId);
+                cmd.Parameters.AddWithValue("@nama", namaProduk.Trim());
+                cmd.Parameters.AddWithValue("@jumlah", jumlah);
+                cmd.Parameters.AddWithValue("@harga", hargaSatuan);
+                cmd.Parameters.AddWithValue("@subtotal", jumlah * hargaSatuan);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public static bool HapusDetailTransaksi(int id)
+        {
+            PastikanIdValid(id, nameof(id));
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = "DELETE FROM DetailTransaksi WHERE Id = @id";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
     }

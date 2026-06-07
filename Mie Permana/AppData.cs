@@ -7,68 +7,263 @@ namespace Mie_Permana
     // Semua class di bawah adalah representasi dari tabel database.
     // Dipakai untuk mapping data (DataTable row → object C#) supaya lebih mudah diakses.
 
-    // Representasi tabel Pengguna - untuk data user yang bisa login
-    public class Pengguna
+    // Parent class 1: dasar untuk model tabel dengan Id integer.
+    // Encapsulation diterapkan lewat backing field private dan validasi di property.
+    public abstract class ModelDatabase
     {
-        public int Id { get; set; }             // Primary Key
-        public string Username { get; set; }    // Username untuk login
-        public string Password { get; set; }    // Password (plain text di demo, hash di production)
-        public string NamaLengkap { get; set; } // Nama yang tampil di sidebar & title bar
-        public string Role { get; set; }        // "Admin" atau "Kasir" - penentu hak akses menu
+        private int _id;
+
+        public int Id
+        {
+            get => _id;
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(Id), "Id tidak boleh negatif.");
+                _id = value;
+            }
+        }
+
+        public abstract string NamaTampilan { get; }
+
+        protected static string WajibIsi(string nilai, string namaField)
+        {
+            if (string.IsNullOrWhiteSpace(nilai))
+                throw new ArgumentException($"{namaField} tidak boleh kosong.", namaField);
+            return nilai.Trim();
+        }
     }
 
-    // Representasi tabel Kategori - dipakai untuk filter di POS & inventory
-    public class Kategori
+    // Parent class 2: dasar untuk model transaksi yang memakai Id string seperti TRX-001.
+    public abstract class ModelTransaksi
     {
-        public int Id { get; set; }              // Primary Key
-        public string NamaKategori { get; set; } // "Makanan", "Minuman", atau "Tambahan"
+        private string _id = string.Empty;
+        private string _status = "Berhasil";
+
+        public string Id
+        {
+            get => _id;
+            set => _id = WajibIsi(value, nameof(Id));
+        }
+
+        public DateTime Waktu { get; set; } = DateTime.Now;
+
+        public string Status
+        {
+            get => _status;
+            set => _status = WajibIsi(value, nameof(Status));
+        }
+
+        public abstract decimal TotalNilai { get; }
+
+        protected static string WajibIsi(string nilai, string namaField)
+        {
+            if (string.IsNullOrWhiteSpace(nilai))
+                throw new ArgumentException($"{namaField} tidak boleh kosong.", namaField);
+            return nilai.Trim();
+        }
     }
 
-    // Representasi tabel Produk - data menu yang dijual
-    public class Produk
+    // Child class dari ModelDatabase: data user yang bisa login.
+    public class Pengguna : ModelDatabase
     {
-        public int Id { get; set; }          // Primary Key
-        public string NamaProduk { get; set; } // Nama menu, misal "Mie Goreng Special"
-        public int KategoriId { get; set; }  // FK ke tabel Kategori
-        public int Harga { get; set; }       // Harga satuan dalam Rupiah
-        public int Stok { get; set; }        // Stok tersedia saat ini
-        public bool IsAktif { get; set; }    // false = soft delete (tidak muncul di menu POS)
+        private string _username = string.Empty;
+        private string _password = string.Empty;
+        private string _namaLengkap = string.Empty;
+        private string _role = "Kasir";
+
+        public string Username
+        {
+            get => _username;
+            set => _username = WajibIsi(value, nameof(Username));
+        }
+
+        public string Password
+        {
+            get => _password;
+            set => _password = WajibIsi(value, nameof(Password));
+        }
+
+        public string NamaLengkap
+        {
+            get => _namaLengkap;
+            set => _namaLengkap = WajibIsi(value, nameof(NamaLengkap));
+        }
+
+        public string Role
+        {
+            get => _role;
+            set => _role = WajibIsi(value, nameof(Role));
+        }
+
+        public override string NamaTampilan => NamaLengkap;
     }
 
-    // Representasi tabel Transaksi - header/induk dari setiap transaksi
+    // Child class dari ModelDatabase: kategori produk.
+    public class Kategori : ModelDatabase
+    {
+        private string _namaKategori = string.Empty;
+
+        public string NamaKategori
+        {
+            get => _namaKategori;
+            set => _namaKategori = WajibIsi(value, nameof(NamaKategori));
+        }
+
+        public override string NamaTampilan => NamaKategori;
+    }
+
+    // Child class dari ModelDatabase: data menu yang dijual.
+    public class Produk : ModelDatabase
+    {
+        private string _namaProduk = string.Empty;
+        private int _harga;
+        private int _stok;
+
+        public string NamaProduk
+        {
+            get => _namaProduk;
+            set => _namaProduk = WajibIsi(value, nameof(NamaProduk));
+        }
+
+        public int KategoriId { get; set; }
+
+        public int Harga
+        {
+            get => _harga;
+            set
+            {
+                if (value <= 0) throw new ArgumentOutOfRangeException(nameof(Harga), "Harga harus lebih dari 0.");
+                _harga = value;
+            }
+        }
+
+        public int Stok
+        {
+            get => _stok;
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(Stok), "Stok tidak boleh negatif.");
+                _stok = value;
+            }
+        }
+
+        public bool IsAktif { get; set; } = true;
+        public override string NamaTampilan => NamaProduk;
+    }
+
+    // Child class dari ModelTransaksi: header/induk dari setiap transaksi
     // 1 transaksi = 1 kali kasir proses bayar, bisa berisi banyak item (lihat DetailTransaksi)
-    public class Transaksi
+    public class Transaksi : ModelTransaksi
     {
-        public string Id { get; set; }       // ID transaksi, format: "TRX-001", "TRX-002", dst
-        public DateTime Waktu { get; set; }  // Waktu transaksi dibuat
+        private string _namaKasir = string.Empty;
+        private int _total;
+        private int _bayar;
+
         public int PenggunaId { get; set; }  // FK ke Pengguna - siapa kasir yang input
-        public string NamaKasir { get; set; } // Nama kasir dicopy saat transaksi (bukan FK join)
-        public int Total { get; set; }       // Total harga semua item
-        public int Bayar { get; set; }       // Uang yang diberikan customer
+
+        public string NamaKasir
+        {
+            get => _namaKasir;
+            set => _namaKasir = WajibIsi(value, nameof(NamaKasir));
+        }
+
+        public int Total
+        {
+            get => _total;
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(Total), "Total tidak boleh negatif.");
+                _total = value;
+            }
+        }
+
+        public int Bayar
+        {
+            get => _bayar;
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(Bayar), "Bayar tidak boleh negatif.");
+                _bayar = value;
+            }
+        }
+
         public int Kembalian { get; set; }   // Kembalian = Bayar - Total
-        public string Status { get; set; }   // "Berhasil" atau "Dibatalkan"
+        public override decimal TotalNilai => Total;
     }
 
-    // Representasi tabel DetailTransaksi - rincian item per transaksi
+    // Child class dari ModelDatabase: rincian item per transaksi
     // Contoh: TRX-001 beli 2 Mie + 1 Es Teh → ada 2 baris DetailTransaksi untuk TRX-001
-    public class DetailTransaksi
+    public class DetailTransaksi : ModelDatabase
     {
-        public int Id { get; set; }              // Primary Key
-        public string TransaksiId { get; set; }  // FK ke Transaksi
+        private string _transaksiId = string.Empty;
+        private string _namaProduk = string.Empty;
+        private int _jumlah;
+        private int _hargaSatuan;
+
+        public string TransaksiId
+        {
+            get => _transaksiId;
+            set => _transaksiId = WajibIsi(value, nameof(TransaksiId));
+        }
+
         public int ProdukId { get; set; }        // FK ke Produk
-        public string NamaProduk { get; set; }   // Nama dicopy saat transaksi agar tidak berubah jika produk diedit
-        public int Jumlah { get; set; }          // Berapa qty dibeli
-        public int HargaSatuan { get; set; }     // Harga saat transaksi (bukan harga sekarang)
+
+        public string NamaProduk
+        {
+            get => _namaProduk;
+            set => _namaProduk = WajibIsi(value, nameof(NamaProduk));
+        }
+
+        public int Jumlah
+        {
+            get => _jumlah;
+            set
+            {
+                if (value <= 0) throw new ArgumentOutOfRangeException(nameof(Jumlah), "Jumlah harus lebih dari 0.");
+                _jumlah = value;
+            }
+        }
+
+        public int HargaSatuan
+        {
+            get => _hargaSatuan;
+            set
+            {
+                if (value <= 0) throw new ArgumentOutOfRangeException(nameof(HargaSatuan), "Harga satuan harus lebih dari 0.");
+                _hargaSatuan = value;
+            }
+        }
+
         public int Subtotal => Jumlah * HargaSatuan; // Dihitung otomatis, tidak disimpan terpisah di DB
+        public override string NamaTampilan => NamaProduk;
     }
 
-    // Representasi tabel Pengaturan - konfigurasi toko (biasanya cuma 1 baris, Id = 1)
-    public class Pengaturan
+    // Child class dari ModelDatabase: konfigurasi toko (biasanya cuma 1 baris).
+    public class Pengaturan : ModelDatabase
     {
-        public int Id { get; set; }           // Selalu 1
-        public string NamaToko { get; set; }  // Muncul di struk & header laporan
-        public string AlamatToko { get; set; }
-        public string TeleponToko { get; set; }
+        private string _namaToko = string.Empty;
+        private string _alamatToko = string.Empty;
+        private string _teleponToko = string.Empty;
+
+        public string NamaToko
+        {
+            get => _namaToko;
+            set => _namaToko = WajibIsi(value, nameof(NamaToko));
+        }
+
+        public string AlamatToko
+        {
+            get => _alamatToko;
+            set => _alamatToko = value.Trim();
+        }
+
+        public string TeleponToko
+        {
+            get => _teleponToko;
+            set => _teleponToko = value.Trim();
+        }
+
+        public override string NamaTampilan => NamaToko;
     }
 
     // Bukan tabel DB - objek sementara untuk isi keranjang belanja di form Kasir
@@ -76,7 +271,7 @@ namespace Mie_Permana
     public class ItemKeranjang
     {
         public int IdProduk { get; set; }
-        public string NamaProduk { get; set; }
+        public string NamaProduk { get; set; } = string.Empty;
         public int Harga { get; set; }
         public int Jumlah { get; set; }
         public int Subtotal => Harga * Jumlah; // Computed property, tidak perlu di-set manual

@@ -1,0 +1,4 @@
+﻿=== Mie Permana — Contoh File Teks (read.txt) ===
+File ini dibaca memakai StreamReader + FileStream.
+Gunakan tombol 'Baca read.txt' di tab File & Stream.
+Dibuat: 2026-06-07 16:09:39

@@ -11,8 +11,35 @@ namespace Mie_Permana
     {
         public utama()
         {
-            InitializeComponent(); // Load UI dari Designer.cs
-            MuatStatistik();       // Isi data dari database
+            InitializeComponent();
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
+            MuatStatistik();
+        }
+
+        private void AturLayout()
+        {
+            FormLayoutHelper.AturJudul(lblJ, lblS);
+
+            int top = 100;
+            int gap = 16;
+            int areaW = Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2);
+            int kartuW = Math.Max(180, (areaW - gap * 2) / 3);
+
+            pnlKartu1.SetBounds(FormLayoutHelper.Margin, top, kartuW, 100);
+            pnlKartu2.SetBounds(FormLayoutHelper.Margin + kartuW + gap, top, kartuW, 100);
+            pnlKartu3.SetBounds(FormLayoutHelper.Margin + (kartuW + gap) * 2, top, kartuW, 100);
+
+            int panelTop = 220;
+            int panelH = Math.Max(200, ClientSize.Height - panelTop - FormLayoutHelper.Margin);
+            int trxW = Math.Min(360, Math.Max(280, areaW / 3));
+            int grafikW = Math.Max(280, areaW - trxW - gap);
+
+            pnlGrafikWrapper.SetBounds(FormLayoutHelper.Margin, panelTop, grafikW, panelH);
+            pnlTrxWrapper.SetBounds(FormLayoutHelper.Margin + grafikW + gap, panelTop, trxW, panelH);
+
+            pnlGrafik.Size = new Size(Math.Max(200, pnlGrafikWrapper.Width - 28), Math.Max(150, panelH - 58));
+            pnlListTrx.Size = new Size(Math.Max(200, pnlTrxWrapper.Width - 16), Math.Max(150, panelH - 54));
         }
 
         // Query database dan update 3 label KPI + list transaksi

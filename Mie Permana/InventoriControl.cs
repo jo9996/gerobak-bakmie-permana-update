@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Linq; 
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Mie_Permana
@@ -13,13 +12,64 @@ namespace Mie_Permana
     public partial class InventoriControl : Form 
     {
         // Simpan data asli di memori agar pencarian LINQ cepat tanpa bolak-balik database
-        private DataTable _dtSemuaProduk;
+        private DataTable _dtSemuaProduk = new DataTable();
 
         public InventoriControl()
         {
             InitializeComponent();
-            AmbilDataDariDB(); // Tarik data HANYA saat form pertama kali dibuka
+            Resize += (_, _) => AturLayout();
+            Load += (_, _) => AturLayout();
+            IsiComboKategori();
+            AmbilDataDariDB();
         }
+
+        private void AturLayout()
+        {
+            FormLayoutHelper.AturJudul(lblJ, lblS);
+
+            int filterTop = 86;
+            int filterH = 29;
+            int btnTop = 28;
+            int btnH = 34;
+            int right = ClientSize.Width - FormLayoutHelper.Margin;
+
+            btnTambah.SetBounds(right - 160, btnTop, 160, btnH);
+            btnCetakLaporan.SetBounds(right - 324, btnTop, 150, btnH);
+            btnExport.SetBounds(right - 444, btnTop, 110, btnH);
+
+            int urutW = 190;
+            int katW = 140;
+            cboUrut.SetBounds(right - urutW, filterTop, urutW, filterH);
+            cboFilterKategori.SetBounds(right - urutW - 8 - katW, filterTop, katW, filterH);
+
+            int cariW = Math.Max(180, cboFilterKategori.Left - FormLayoutHelper.Margin - 8);
+            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, filterH);
+
+            int gridTop = 126;
+            dgvProduk.SetBounds(
+                FormLayoutHelper.Margin, gridTop,
+                Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),
+                Math.Max(200, ClientSize.Height - gridTop - FormLayoutHelper.Margin));
+        }
+
+        private void IsiComboKategori()
+        {
+            cboFilterKategori.Items.Clear();
+            cboFilterKategori.Items.Add("Semua");
+            try
+            {
+                var dtKat = DatabaseHelper.AmbilSemuaKategori();
+                foreach (var nama in dtKat.AsEnumerable()
+                    .Select(r => r["NamaKategori"]?.ToString())
+                    .Where(n => !string.IsNullOrWhiteSpace(n)))
+                    cboFilterKategori.Items.Add(nama);
+            }
+            catch { /* Semua saja */ }
+            cboFilterKategori.SelectedIndex = 0;
+            cboUrut.SelectedIndex = 0;
+        }
+
+        private IWin32Window PemilikDialog() => MdiParent ?? FindForm() ?? this;
 
         // Fungsi ini bertugas memanggil database. 
         // Dipanggil saat form di-load, atau setelah operasi nambah/edit/hapus.
@@ -39,21 +89,40 @@ namespace Mie_Permana
             }
         }
 
-        // Fungsi ini bertugas me-render data ke layar dengan integrasi LINQ untuk fitur pencarian
+        // Fungsi ini bertugas me-render data ke layar dengan integrasi LINQ: search, filter, sort
         private void TampilkanKeGrid()
         {
             dgvProduk.Rows.Clear();
-            if (_dtSemuaProduk == null) return; // Mencegah error jika data kosong
+            if (_dtSemuaProduk == null) return;
 
             string keyword = txtCari.Text.Trim().ToLower();
+            string filterKat = cboFilterKategori.SelectedItem?.ToString() ?? "Semua";
+            string urut = cboUrut.SelectedItem?.ToString() ?? "Nama (A-Z)";
 
-            // === IMPLEMENTASI LINQ ===
-            // Menyaring data DataTable langsung dari memori RAM, jauh lebih cepat!
-            var hasilFilter = _dtSemuaProduk.AsEnumerable()
+            // === LINQ: Filter (search + kategori) ===
+            IEnumerable<DataRow> query = _dtSemuaProduk.AsEnumerable()
                 .Where(row =>
-                    (row["NamaProduk"]?.ToString() ?? "").ToLower().Contains(keyword) ||
-                    (row["Kategori"]?.ToString() ?? "").ToLower().Contains(keyword)
-                ).ToList();
+                {
+                    string nama = (row["NamaProduk"]?.ToString() ?? "").ToLower();
+                    string kat = row["Kategori"]?.ToString() ?? "";
+                    bool cocokCari = string.IsNullOrEmpty(keyword) ||
+                        nama.Contains(keyword) || kat.ToLower().Contains(keyword);
+                    bool cocokKat = filterKat == "Semua" || kat == filterKat;
+                    return cocokCari && cocokKat;
+                });
+
+            // === LINQ: Sort (OrderBy / OrderByDescending) ===
+            query = urut switch
+            {
+                "Nama (Z-A)" => query.OrderByDescending(r => r["NamaProduk"]?.ToString()),
+                "Harga (Terendah)" => query.OrderBy(r => Convert.ToInt32(r["Harga"])),
+                "Harga (Tertinggi)" => query.OrderByDescending(r => Convert.ToInt32(r["Harga"])),
+                "Stok (Terendah)" => query.OrderBy(r => Convert.ToInt32(r["Stok"])),
+                "Stok (Tertinggi)" => query.OrderByDescending(r => Convert.ToInt32(r["Stok"])),
+                _ => query.OrderBy(r => r["NamaProduk"]?.ToString())
+            };
+
+            var hasilFilter = query.ToList();
 
             int no = 1;
             // Menggunakan foreach untuk melooping hasil filter LINQ
@@ -93,11 +162,115 @@ namespace Mie_Permana
             }
         }
 
-        // Real-time filter saat user mengetik di txtCari
-        private void txtCari_TextChanged(object sender, EventArgs e)
+        private void txtCari_TextChanged(object sender, EventArgs e) => TampilkanKeGrid();
+        private void cboFilterKategori_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
+        private void cboUrut_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
+
+        private DataTable AmbilDataTampilanLinq()
         {
-            // Tidak perlu lagi memanggil database di sini, cukup filter ulang tabel di memori
-            TampilkanKeGrid();
+            string keyword = txtCari.Text.Trim().ToLower();
+            string filterKat = cboFilterKategori.SelectedItem?.ToString() ?? "Semua";
+            string urut = cboUrut.SelectedItem?.ToString() ?? "Nama (A-Z)";
+
+            IEnumerable<DataRow> query = _dtSemuaProduk.AsEnumerable()
+                .Where(row =>
+                {
+                    string nama = (row["NamaProduk"]?.ToString() ?? "").ToLower();
+                    string kat = row["Kategori"]?.ToString() ?? "";
+                    bool cocokCari = string.IsNullOrEmpty(keyword) ||
+                        nama.Contains(keyword) || kat.ToLower().Contains(keyword);
+                    bool cocokKat = filterKat == "Semua" || kat == filterKat;
+                    return cocokCari && cocokKat;
+                });
+
+            query = urut switch
+            {
+                "Nama (Z-A)" => query.OrderByDescending(r => r["NamaProduk"]?.ToString()),
+                "Harga (Terendah)" => query.OrderBy(r => Convert.ToInt32(r["Harga"])),
+                "Harga (Tertinggi)" => query.OrderByDescending(r => Convert.ToInt32(r["Harga"])),
+                "Stok (Terendah)" => query.OrderBy(r => Convert.ToInt32(r["Stok"])),
+                "Stok (Tertinggi)" => query.OrderByDescending(r => Convert.ToInt32(r["Stok"])),
+                _ => query.OrderBy(r => r["NamaProduk"]?.ToString())
+            };
+
+            DataTable dt = _dtSemuaProduk.Clone();
+            foreach (var r in query) dt.ImportRow(r);
+            return dt;
+        }
+
+        private void btnCetakLaporan_Click(object sender, EventArgs e)
+        {
+            if (_dtSemuaProduk.Rows.Count == 0)
+            {
+                MessageBox.Show("Tidak ada data produk untuk dicetak.", "Info",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                using var dlg = new CetakLaporanInventoriParameterDialog();
+                if (dlg.ShowDialog(PemilikDialog()) != DialogResult.OK) return;
+
+                DataTable dtLaporan = AmbilDataTampilanLinq();
+                if (dlg.Kategori != "Semua")
+                {
+                    dtLaporan = _dtSemuaProduk.Clone();
+                    foreach (var r in _dtSemuaProduk.AsEnumerable()
+                        .Where(row => (row["Kategori"]?.ToString() ?? "") == dlg.Kategori)
+                        .OrderBy(row => row["NamaProduk"]?.ToString()))
+                        dtLaporan.ImportRow(r);
+                }
+
+                if (dtLaporan.Rows.Count == 0)
+                {
+                    MessageBox.Show("Tidak ada produk sesuai filter.", "Info",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                string filterText = $"Filter kategori: {dlg.Kategori}";
+                CrystalReportService.CetakLaporanInventori(
+                    dtLaporan, AppData.NamaToko, AppData.AlamatToko, AppData.TeleponToko,
+                    filterText, PemilikDialog());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal cetak laporan inventori:\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnExport_Click(object sender, EventArgs e)
+        {
+            if (_dtSemuaProduk.Rows.Count == 0)
+            {
+                MessageBox.Show("Tidak ada data untuk diekspor.", "Info",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using SaveFileDialog dlg = new SaveFileDialog
+            {
+                Title = "Export Inventori CSV",
+                Filter = "CSV Files (*.csv)|*.csv",
+                FileName = $"Laporan_Inventori_{DateTime.Now:yyyyMMdd_HHmm}.csv",
+                DefaultExt = "csv"
+            };
+            if (dlg.ShowDialog(PemilikDialog()) != DialogResult.OK) return;
+
+            try
+            {
+                DataTable dtExport = AmbilDataTampilanLinq();
+                FileStreamHelper.TulisCsvInventori(dlg.FileName, dtExport);
+                MessageBox.Show($"Export berhasil:\n{dlg.FileName}", "Export Berhasil",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal export:\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // Tombol "+ Tambah Produk" - buka FrmProdukDB mode tambah baru

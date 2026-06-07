@@ -61,5 +61,31 @@ namespace Mie_Permana
             var laporan = new LaporanTransaksi(dt, namaToko, alamatToko, teleponToko, filterText);
             laporan.TampilkanCrystalReport(owner);
         }
+
+        /// <summary>Laporan inventori stok produk dengan filter kategori.</summary>
+        public static void CetakLaporanInventori(
+            System.Data.DataTable dt,
+            string namaToko,
+            string alamatToko,
+            string teleponToko,
+            string? filterText,
+            IWin32Window? owner = null)
+        {
+            var laporan = new LaporanInventori(dt, namaToko, alamatToko, teleponToko, filterText);
+            laporan.TampilkanCrystalReport(owner);
+        }
+
+        /// <summary>Laporan penjualan per kategori dengan filter tanggal.</summary>
+        public static void CetakLaporanPenjualanKategori(
+            System.Data.DataTable dt,
+            string namaToko,
+            string alamatToko,
+            string teleponToko,
+            string? filterText,
+            IWin32Window? owner = null)
+        {
+            var laporan = new LaporanPenjualanKategori(dt, namaToko, alamatToko, teleponToko, filterText);
+            laporan.TampilkanCrystalReport(owner);
+        }
     }
 }
