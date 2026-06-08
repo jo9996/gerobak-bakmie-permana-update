@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a6c94568ccccdb46e21c4621261702a37c95dfba")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+07af4958c84f8b44043ac416c5fca94d066d816c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Mie Permana")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
