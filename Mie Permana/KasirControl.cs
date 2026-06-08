@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -26,6 +26,8 @@ namespace Mie_Permana
             InitializeComponent();
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
+            pnlKiri.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlKanan.Paint += FormLayoutHelper.PaintBentukCard;
             MuatProdukDariDB();
             TampilkanKategori();
             TampilkanGridMenu();
@@ -34,14 +36,14 @@ namespace Mie_Permana
         private void AturLayout()
         {
             FormLayoutHelper.AturJudul(lblJ, lblS);
-            FormLayoutHelper.LetakkanDuaKolom(pnlKiri, pnlKanan, this, 336, FormLayoutHelper.ContentTop);
+            FormLayoutHelper.LetakkanDuaKolom(pnlKiri, pnlKanan, this, 336, FormLayoutHelper.GetContentTop(lblS));
 
             int innerH = Math.Max(200, pnlKiri.Height - 110);
             pnlGridMenu.SetBounds(12, 98, Math.Max(200, pnlKiri.Width - 24), innerH);
             txtCariMenu.Width = Math.Max(200, pnlKiri.Width - 24);
             pnlKategori.Width = Math.Max(200, pnlKiri.Width - 24);
 
-            pnlItemKeranjang.Height = Math.Max(120, pnlKanan.Height - 200);
+            pnlItemKeranjang.SetBounds(0, 46, pnlKanan.Width, Math.Max(120, pnlKanan.Height - 226));
             pnlFooter.SetBounds(0, pnlKanan.Height - 180, pnlKanan.Width, 180);
 
             int footerW = Math.Max(200, pnlFooter.Width - 28);
@@ -138,6 +140,7 @@ namespace Mie_Permana
                 card.BackColor = Color.FromArgb(245, 240, 235);
                 card.Cursor = Cursors.Hand;
                 card.Tag = captureId;
+                card.Paint += FormLayoutHelper.PaintBentukCard;
                 card.Click += (s, e) => TambahKeranjang(captureId, captureNama, captureHarga, stok);
 
                 var lblInisial = new Label();
@@ -273,6 +276,7 @@ namespace Mie_Permana
                 baris.Location = new Point(8, y);
                 baris.Size = new Size(320, 52);
                 baris.BackColor = Color.FromArgb(250, 248, 245);
+                baris.Paint += FormLayoutHelper.PaintBentukCard;
 
                 baris.Controls.Add(new Label
                 {

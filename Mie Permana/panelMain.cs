@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -17,6 +17,7 @@ namespace Mie_Permana
         public panelMain()
         {
             InitializeComponent();
+            this.menuStrip.AllowMerge = false;
             FormClosing += panelMain_FormClosing;
             this.Text = "Gerobak Mie Permana - " + AppData.NamaPengguna + " (" + AppData.RolePengguna + ")";
             AturMenuBerdasarkanRole();
@@ -70,6 +71,10 @@ namespace Mie_Permana
             }
 
             frm.MdiParent = this;
+            frm.ControlBox = true;
+            frm.MinimizeBox = true;
+            frm.MaximizeBox = true;
+            frm.ShowIcon = true;
             frm.WindowState = FormWindowState.Maximized;
             frm.FormBorderStyle = FormBorderStyle.None;
             frm.Show();
@@ -113,6 +118,11 @@ namespace Mie_Permana
                     // Lanjut tutup app; user bisa perbaiki pengaturan saat login berikutnya
                 }
             }
+        }
+
+        private void menuStrip_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+
         }
     }
 }

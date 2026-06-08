@@ -50,8 +50,8 @@ namespace Mie_Permana
             cboKategori.SelectedIndex = 0;
             Controls.Add(cboKategori);
 
-            var btnOk = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(180, 95), Width = 70 };
-            var btnCancel = new Button { Text = "Batal", DialogResult = DialogResult.Cancel, Location = new Point(260, 95), Width = 70 };
+            var btnOk = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(180, 95), Width = 70, Cursor = Cursors.Hand };
+            var btnCancel = new Button { Text = "Batal", DialogResult = DialogResult.Cancel, Location = new Point(260, 95), Width = 70, Cursor = Cursors.Hand };
             Controls.Add(btnOk);
             Controls.Add(btnCancel);
             AcceptButton = btnOk;

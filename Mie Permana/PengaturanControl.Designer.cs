@@ -1,4 +1,4 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class PengaturanControl
     {
@@ -13,7 +13,6 @@
         private System.Windows.Forms.Button btnTabUmum;
         private System.Windows.Forms.Button btnTabAkun;
         private System.Windows.Forms.Button btnTabPrinter;
-        private System.Windows.Forms.Button btnTabFile;
 
         // GroupBox konten tab Umum
         private System.Windows.Forms.GroupBox grpUmum;
@@ -47,14 +46,7 @@
         private System.Windows.Forms.ComboBox cboKertas;
         private System.Windows.Forms.Button btnSimpanPrinter;
 
-        private System.Windows.Forms.GroupBox grpFile;
-        private System.Windows.Forms.Label lblFileTitle;
-        private System.Windows.Forms.Label lblFileSub;
-        private System.Windows.Forms.TextBox txtIsiFile;
-        private System.Windows.Forms.Button btnBacaReadTxt;
-        private System.Windows.Forms.Button btnTulisWriteTxt;
-        private System.Windows.Forms.Button btnExportData;
-        private System.Windows.Forms.Label lblFileInfo;
+
 
         protected override void Dispose(bool disposing)
         {
@@ -70,7 +62,7 @@
             btnTabUmum = new Button();
             btnTabAkun = new Button();
             btnTabPrinter = new Button();
-            btnTabFile = new Button();
+
             grpUmum = new GroupBox();
             lblUmumTitle = new Label();
             lblUmumSub = new Label();
@@ -97,19 +89,10 @@
             lblKertas = new Label();
             cboKertas = new ComboBox();
             btnSimpanPrinter = new Button();
-            grpFile = new GroupBox();
-            lblFileTitle = new Label();
-            lblFileSub = new Label();
-            txtIsiFile = new TextBox();
-            btnBacaReadTxt = new Button();
-            btnTulisWriteTxt = new Button();
-            btnExportData = new Button();
-            lblFileInfo = new Label();
             pnlTab.SuspendLayout();
             grpUmum.SuspendLayout();
             grpAkun.SuspendLayout();
             grpPrinter.SuspendLayout();
-            grpFile.SuspendLayout();
             SuspendLayout();
             // 
             // lblJ
@@ -142,10 +125,9 @@
             pnlTab.Controls.Add(btnTabUmum);
             pnlTab.Controls.Add(btnTabAkun);
             pnlTab.Controls.Add(btnTabPrinter);
-            pnlTab.Controls.Add(btnTabFile);
             pnlTab.Location = new Point(68, 128);
             pnlTab.Name = "pnlTab";
-            pnlTab.Size = new Size(480, 44);
+            pnlTab.Size = new Size(346, 44);
             pnlTab.TabIndex = 2;
             // 
             // btnTabUmum
@@ -195,22 +177,7 @@
             btnTabPrinter.Text = "Printer";
             btnTabPrinter.UseVisualStyleBackColor = false;
             btnTabPrinter.Click += btnTabPrinter_Click;
-            // 
-            // btnTabFile
-            // 
-            btnTabFile.BackColor = Color.FromArgb(245, 240, 235);
-            btnTabFile.Cursor = Cursors.Hand;
-            btnTabFile.FlatAppearance.BorderSize = 0;
-            btnTabFile.FlatStyle = FlatStyle.Flat;
-            btnTabFile.Font = new Font("Segoe UI", 9.5F);
-            btnTabFile.ForeColor = Color.FromArgb(136, 136, 136);
-            btnTabFile.Location = new Point(346, 4);
-            btnTabFile.Name = "btnTabFile";
-            btnTabFile.Size = new Size(130, 36);
-            btnTabFile.TabIndex = 3;
-            btnTabFile.Text = "File & Stream";
-            btnTabFile.UseVisualStyleBackColor = false;
-            btnTabFile.Click += btnTabFile_Click;
+
             // 
             // grpUmum
             // 
@@ -537,112 +504,6 @@
             btnSimpanPrinter.UseVisualStyleBackColor = false;
             btnSimpanPrinter.Click += btnSimpanPrinter_Click;
             // 
-            // grpFile
-            // 
-            grpFile.BackColor = Color.White;
-            grpFile.Controls.Add(lblFileTitle);
-            grpFile.Controls.Add(lblFileSub);
-            grpFile.Controls.Add(txtIsiFile);
-            grpFile.Controls.Add(btnBacaReadTxt);
-            grpFile.Controls.Add(btnTulisWriteTxt);
-            grpFile.Controls.Add(btnExportData);
-            grpFile.Controls.Add(lblFileInfo);
-            grpFile.Location = new Point(68, 184);
-            grpFile.Name = "grpFile";
-            grpFile.Size = new Size(640, 370);
-            grpFile.TabIndex = 6;
-            grpFile.TabStop = false;
-            grpFile.Text = "File & Stream";
-            grpFile.Visible = false;
-            // 
-            // lblFileTitle
-            // 
-            lblFileTitle.AutoSize = true;
-            lblFileTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblFileTitle.Location = new Point(18, 16);
-            lblFileTitle.Name = "lblFileTitle";
-            lblFileTitle.Size = new Size(200, 28);
-            lblFileTitle.TabIndex = 0;
-            lblFileTitle.Text = "File & Stream (.NET)";
-            // 
-            // lblFileSub
-            // 
-            lblFileSub.AutoSize = true;
-            lblFileSub.Font = new Font("Segoe UI", 8.5F);
-            lblFileSub.ForeColor = Color.FromArgb(136, 136, 136);
-            lblFileSub.Location = new Point(18, 44);
-            lblFileSub.Name = "lblFileSub";
-            lblFileSub.Size = new Size(420, 20);
-            lblFileSub.TabIndex = 1;
-            lblFileSub.Text = "Baca read.txt (StreamReader), tulis write.txt (StreamWriter), export data.";
-            // 
-            // txtIsiFile
-            // 
-            txtIsiFile.BorderStyle = BorderStyle.FixedSingle;
-            txtIsiFile.Font = new Font("Consolas", 9.5F);
-            txtIsiFile.Location = new Point(18, 76);
-            txtIsiFile.Multiline = true;
-            txtIsiFile.Name = "txtIsiFile";
-            txtIsiFile.ScrollBars = ScrollBars.Vertical;
-            txtIsiFile.Size = new Size(600, 200);
-            txtIsiFile.TabIndex = 2;
-            // 
-            // btnBacaReadTxt
-            // 
-            btnBacaReadTxt.BackColor = Color.White;
-            btnBacaReadTxt.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
-            btnBacaReadTxt.FlatStyle = FlatStyle.Flat;
-            btnBacaReadTxt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnBacaReadTxt.Location = new Point(18, 290);
-            btnBacaReadTxt.Name = "btnBacaReadTxt";
-            btnBacaReadTxt.Size = new Size(150, 36);
-            btnBacaReadTxt.TabIndex = 3;
-            btnBacaReadTxt.Text = "Baca read.txt";
-            btnBacaReadTxt.UseVisualStyleBackColor = false;
-            btnBacaReadTxt.Click += btnBacaReadTxt_Click;
-            // 
-            // btnTulisWriteTxt
-            // 
-            btnTulisWriteTxt.BackColor = Color.FromArgb(232, 71, 10);
-            btnTulisWriteTxt.FlatAppearance.BorderSize = 0;
-            btnTulisWriteTxt.FlatStyle = FlatStyle.Flat;
-            btnTulisWriteTxt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnTulisWriteTxt.ForeColor = Color.White;
-            btnTulisWriteTxt.Location = new Point(178, 290);
-            btnTulisWriteTxt.Name = "btnTulisWriteTxt";
-            btnTulisWriteTxt.Size = new Size(150, 36);
-            btnTulisWriteTxt.TabIndex = 4;
-            btnTulisWriteTxt.Text = "Tulis write.txt";
-            btnTulisWriteTxt.UseVisualStyleBackColor = false;
-            btnTulisWriteTxt.Click += btnTulisWriteTxt_Click;
-            // 
-            // btnExportData
-            // 
-            btnExportData.BackColor = Color.White;
-            btnExportData.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
-            btnExportData.FlatStyle = FlatStyle.Flat;
-            btnExportData.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExportData.Location = new Point(338, 290);
-            btnExportData.Name = "btnExportData";
-            btnExportData.Size = new Size(150, 36);
-            btnExportData.TabIndex = 5;
-            btnExportData.Text = "Export Data CSV";
-            btnExportData.UseVisualStyleBackColor = false;
-            btnExportData.Click += btnExportData_Click;
-            // 
-            // lblFileInfo
-            // 
-            lblFileInfo.AutoSize = true;
-            lblFileInfo.Font = new Font("Segoe UI", 8F);
-            lblFileInfo.ForeColor = Color.FromArgb(136, 136, 136);
-            lblFileInfo.Location = new Point(18, 336);
-            lblFileInfo.Name = "lblFileInfo";
-            lblFileInfo.Size = new Size(200, 19);
-            lblFileInfo.TabIndex = 6;
-            lblFileInfo.Text = "Folder: Data\\read.txt, write.txt";
-            // 
-            // PengaturanControl
-            // 
             BackColor = Color.FromArgb(245, 240, 235);
             ClientSize = new Size(980, 680);
             Controls.Add(lblJ);
@@ -651,7 +512,6 @@
             Controls.Add(grpUmum);
             Controls.Add(grpAkun);
             Controls.Add(grpPrinter);
-            Controls.Add(grpFile);
             Font = new Font("Segoe UI", 9.5F);
             Name = "PengaturanControl";
             Text = "Pengaturan";
@@ -662,8 +522,6 @@
             grpAkun.PerformLayout();
             grpPrinter.ResumeLayout(false);
             grpPrinter.PerformLayout();
-            grpFile.ResumeLayout(false);
-            grpFile.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }

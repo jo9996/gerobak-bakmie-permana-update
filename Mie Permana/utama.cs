@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -14,6 +14,11 @@ namespace Mie_Permana
             InitializeComponent();
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
+            pnlKartu1.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlKartu2.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlKartu3.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlGrafikWrapper.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlTrxWrapper.Paint += FormLayoutHelper.PaintBentukCard;
             MuatStatistik();
         }
 
@@ -21,7 +26,7 @@ namespace Mie_Permana
         {
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
-            int top = 100;
+            int top = FormLayoutHelper.GetContentTop(lblS) + 10;
             int gap = 16;
             int areaW = Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2);
             int kartuW = Math.Max(180, (areaW - gap * 2) / 3);
@@ -30,7 +35,7 @@ namespace Mie_Permana
             pnlKartu2.SetBounds(FormLayoutHelper.Margin + kartuW + gap, top, kartuW, 100);
             pnlKartu3.SetBounds(FormLayoutHelper.Margin + (kartuW + gap) * 2, top, kartuW, 100);
 
-            int panelTop = 220;
+            int panelTop = top + 100 + 20;
             int panelH = Math.Max(200, ClientSize.Height - panelTop - FormLayoutHelper.Margin);
             int trxW = Math.Min(360, Math.Max(280, areaW / 3));
             int grafikW = Math.Max(280, areaW - trxW - gap);

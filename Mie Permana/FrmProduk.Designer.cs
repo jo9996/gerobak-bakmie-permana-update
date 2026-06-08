@@ -1,4 +1,4 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class FrmProdukDB
     {
@@ -118,6 +118,7 @@
             // btnBatal
             // 
             btnBatal.BackColor = Color.White;
+            btnBatal.Cursor = Cursors.Hand;
             btnBatal.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
             btnBatal.FlatStyle = FlatStyle.Flat;
             btnBatal.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
@@ -132,6 +133,7 @@
             // btnSimpan
             // 
             btnSimpan.BackColor = Color.FromArgb(232, 71, 10);
+            btnSimpan.Cursor = Cursors.Hand;
             btnSimpan.FlatAppearance.BorderSize = 0;
             btnSimpan.FlatStyle = FlatStyle.Flat;
             btnSimpan.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);

@@ -95,7 +95,8 @@ namespace Mie_Permana
                 Text = "OK",
                 DialogResult = DialogResult.OK,
                 Location = new Point(200, 165),
-                Width = 70
+                Width = 70,
+                Cursor = Cursors.Hand
             };
             Controls.Add(btnOk);
 
@@ -104,7 +105,8 @@ namespace Mie_Permana
                 Text = "Batal",
                 DialogResult = DialogResult.Cancel,
                 Location = new Point(280, 165),
-                Width = 70
+                Width = 70,
+                Cursor = Cursors.Hand
             };
             Controls.Add(btnCancel);
 

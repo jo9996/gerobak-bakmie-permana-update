@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana CrystalReport-FileStream Fix v2\\Mie Permana\\Mie Permana\\Mie Permana.csproj": {}
+    "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana-v5\\Mie Permana\\Mie Permana\\Mie Permana.csproj": {}
   },
   "projects": {
-    "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana CrystalReport-FileStream Fix v2\\Mie Permana\\Mie Permana\\Mie Permana.csproj": {
+    "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana-v5\\Mie Permana\\Mie Permana\\Mie Permana.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana CrystalReport-FileStream Fix v2\\Mie Permana\\Mie Permana\\Mie Permana.csproj",
+        "projectUniqueName": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana-v5\\Mie Permana\\Mie Permana\\Mie Permana.csproj",
         "projectName": "Mie Permana",
-        "projectPath": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana CrystalReport-FileStream Fix v2\\Mie Permana\\Mie Permana\\Mie Permana.csproj",
+        "projectPath": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana-v5\\Mie Permana\\Mie Permana\\Mie Permana.csproj",
         "packagesPath": "C:\\Users\\Jojo\\.nuget\\packages\\",
-        "outputPath": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana CrystalReport-FileStream Fix v2\\Mie Permana\\Mie Permana\\obj\\",
+        "outputPath": "C:\\Vispro\\Mie_Permana_Week11\\Mie Permana\\Mie Permana-v5\\Mie Permana\\Mie Permana\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -45,7 +45,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.200"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net8.0-windows7.0": {
@@ -79,7 +79,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.314/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

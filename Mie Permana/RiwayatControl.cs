@@ -23,6 +23,7 @@ namespace Mie_Permana
             cboUrut.SelectedIndex = 0;
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
+            dgvRiwayat.Paint += FormLayoutHelper.PaintBentukCard;
             dgvRiwayat.SelectionChanged += (_, _) => PerbaruiTombolAksi();
             MuatDataGrid();
         }
@@ -31,8 +32,9 @@ namespace Mie_Permana
         {
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
-            int filterTop = 86;
-            int actionTop = 124;
+            int filterTop = FormLayoutHelper.GetContentTop(lblS);
+            int filterH = 29;
+            int actionTop = filterTop + filterH + 9;
             int btnH = 34;
             int right = ClientSize.Width - FormLayoutHelper.Margin;
 
@@ -45,13 +47,13 @@ namespace Mie_Permana
 
             int urutW = 180;
             int statusW = 120;
-            cboUrut.SetBounds(right - urutW, filterTop, urutW, 29);
-            cboFilterStatus.SetBounds(right - urutW - 8 - statusW, filterTop, statusW, 29);
+            cboUrut.SetBounds(right - urutW, filterTop, urutW, filterH);
+            cboFilterStatus.SetBounds(right - urutW - 8 - statusW, filterTop, statusW, filterH);
 
             int cariW = Math.Max(180, cboFilterStatus.Left - FormLayoutHelper.Margin - 8);
-            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, 29);
+            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, filterH);
 
-            int gridTop = 168;
+            int gridTop = actionTop + btnH + 10;
             dgvRiwayat.SetBounds(
                 FormLayoutHelper.Margin, gridTop,
                 Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),

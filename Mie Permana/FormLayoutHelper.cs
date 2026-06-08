@@ -7,15 +7,17 @@ namespace Mie_Permana
     internal static class FormLayoutHelper
     {
         public const int Margin = 28;
-        public const int HeaderTop = 14;
-        public const int SubtitleTop = 58;
-        public const int ContentTop = 90;
+        public const int HeaderTop = 44;
+        public const int SubtitleTop = 88;
+        public const int ContentTop = 120;
 
         public static void AturJudul(Label lblJ, Label lblS)
         {
             lblJ.Location = new Point(Margin, HeaderTop);
-            lblS.Location = new Point(Margin, SubtitleTop);
+            lblS.Location = new Point(Margin, lblJ.Bottom + 6);
         }
+
+        public static int GetContentTop(Label lblS) => lblS.Bottom + 12;
 
         public static Rectangle AreaKonten(Form form, int top = ContentTop) =>
             new Rectangle(
@@ -37,6 +39,17 @@ namespace Mie_Permana
             LetakkanKanan(kanan, form, lebarKanan, top, tinggi);
             int lebarKiri = Math.Max(200, form.ClientSize.Width - Margin * 2 - gap - lebarKanan);
             kiri.SetBounds(Margin, top, lebarKiri, tinggi);
+        }
+
+        public static void PaintBentukCard(object? sender, PaintEventArgs e)
+        {
+            if (sender is Control ctrl)
+            {
+                using (var pen = new Pen(Color.FromArgb(226, 221, 216), 1))
+                {
+                    e.Graphics.DrawRectangle(pen, 0, 0, ctrl.Width - 1, ctrl.Height - 1);
+                }
+            }
         }
     }
 }

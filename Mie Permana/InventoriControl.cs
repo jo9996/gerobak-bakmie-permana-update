@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -19,6 +19,7 @@ namespace Mie_Permana
             InitializeComponent();
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
+            dgvProduk.Paint += FormLayoutHelper.PaintBentukCard;
             IsiComboKategori();
             AmbilDataDariDB();
         }
@@ -27,15 +28,15 @@ namespace Mie_Permana
         {
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
-            int filterTop = 86;
+            int filterTop = FormLayoutHelper.GetContentTop(lblS);
             int filterH = 29;
-            int btnTop = 28;
+            int actionTop = filterTop + filterH + 9;
             int btnH = 34;
             int right = ClientSize.Width - FormLayoutHelper.Margin;
 
-            btnTambah.SetBounds(right - 160, btnTop, 160, btnH);
-            btnCetakLaporan.SetBounds(right - 324, btnTop, 150, btnH);
-            btnExport.SetBounds(right - 444, btnTop, 110, btnH);
+            btnTambah.SetBounds(right - 160, actionTop, 160, btnH);
+            btnCetakLaporan.SetBounds(right - 324, actionTop, 150, btnH);
+            btnExport.SetBounds(right - 444, actionTop, 110, btnH);
 
             int urutW = 190;
             int katW = 140;
@@ -45,7 +46,7 @@ namespace Mie_Permana
             int cariW = Math.Max(180, cboFilterKategori.Left - FormLayoutHelper.Margin - 8);
             txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, filterH);
 
-            int gridTop = 126;
+            int gridTop = actionTop + btnH + 10;
             dgvProduk.SetBounds(
                 FormLayoutHelper.Margin, gridTop,
                 Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),
