@@ -14,13 +14,23 @@ namespace Mie_Permana
         public utama()
         {
             InitializeComponent();
+            this.AutoScroll = true;
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
+            
             pnlKartu1.Paint += FormLayoutHelper.PaintBentukCard;
             pnlKartu2.Paint += FormLayoutHelper.PaintBentukCard;
             pnlKartu3.Paint += FormLayoutHelper.PaintBentukCard;
             pnlGrafikWrapper.Paint += FormLayoutHelper.PaintBentukCard;
             pnlTrxWrapper.Paint += FormLayoutHelper.PaintBentukCard;
+
+            pnlKartu1.Resize += (s, e) => pnlKartu1.Invalidate();
+            pnlKartu2.Resize += (s, e) => pnlKartu2.Invalidate();
+            pnlKartu3.Resize += (s, e) => pnlKartu3.Invalidate();
+            pnlGrafikWrapper.Resize += (s, e) => pnlGrafikWrapper.Invalidate();
+            pnlTrxWrapper.Resize += (s, e) => pnlTrxWrapper.Invalidate();
+            pnlGrafik.Resize += (s, e) => pnlGrafik.Invalidate();
+
             MuatStatistik();
         }
 
@@ -37,23 +47,57 @@ namespace Mie_Permana
 
             int top = FormLayoutHelper.GetContentTop(lblS) + 10;
             int gap = 16;
-            int areaW = Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2);
-            int kartuW = Math.Max(180, (areaW - gap * 2) / 3);
+            int availableW = Math.Max(100, ClientSize.Width - FormLayoutHelper.Margin * 2);
 
-            pnlKartu1.SetBounds(FormLayoutHelper.Margin, top, kartuW, 100);
-            pnlKartu2.SetBounds(FormLayoutHelper.Margin + kartuW + gap, top, kartuW, 100);
-            pnlKartu3.SetBounds(FormLayoutHelper.Margin + (kartuW + gap) * 2, top, kartuW, 100);
+            int nextTop;
+            if (availableW >= 572)
+            {
+                // 3 cards side-by-side
+                int kartuW = (availableW - gap * 2) / 3;
+                pnlKartu1.SetBounds(FormLayoutHelper.Margin, top, kartuW, 100);
+                pnlKartu2.SetBounds(FormLayoutHelper.Margin + kartuW + gap, top, kartuW, 100);
+                pnlKartu3.SetBounds(FormLayoutHelper.Margin + (kartuW + gap) * 2, top, kartuW, 100);
+                nextTop = top + 100 + 20;
+            }
+            else if (availableW >= 376)
+            {
+                // 2 cards on first row, 1 card on second row (full width)
+                int kartuW = (availableW - gap) / 2;
+                pnlKartu1.SetBounds(FormLayoutHelper.Margin, top, kartuW, 100);
+                pnlKartu2.SetBounds(FormLayoutHelper.Margin + kartuW + gap, top, kartuW, 100);
+                pnlKartu3.SetBounds(FormLayoutHelper.Margin, top + 100 + gap, availableW, 100);
+                nextTop = top + 100 + gap + 100 + 20;
+            }
+            else
+            {
+                // Stacked vertically (1 card per row)
+                pnlKartu1.SetBounds(FormLayoutHelper.Margin, top, availableW, 100);
+                pnlKartu2.SetBounds(FormLayoutHelper.Margin, top + 100 + gap, availableW, 100);
+                pnlKartu3.SetBounds(FormLayoutHelper.Margin, top + (100 + gap) * 2, availableW, 100);
+                nextTop = top + (100 + gap) * 2 + 100 + 20;
+            }
 
-            int panelTop = top + 100 + 20;
-            int panelH = Math.Max(200, ClientSize.Height - panelTop - FormLayoutHelper.Margin);
-            int trxW = Math.Min(360, Math.Max(280, areaW / 3));
-            int grafikW = Math.Max(280, areaW - trxW - gap);
+            if (availableW >= 600)
+            {
+                // Side-by-side
+                int trxW = Math.Min(360, Math.Max(280, availableW / 3));
+                int grafikW = availableW - trxW - gap;
+                int panelH = Math.Max(200, ClientSize.Height - nextTop - FormLayoutHelper.Margin);
+                
+                pnlGrafikWrapper.SetBounds(FormLayoutHelper.Margin, nextTop, grafikW, panelH);
+                pnlTrxWrapper.SetBounds(FormLayoutHelper.Margin + grafikW + gap, nextTop, trxW, panelH);
+            }
+            else
+            {
+                // Stacked vertically
+                int grafikH = 260;
+                int trxH = 260;
+                pnlGrafikWrapper.SetBounds(FormLayoutHelper.Margin, nextTop, availableW, grafikH);
+                pnlTrxWrapper.SetBounds(FormLayoutHelper.Margin, nextTop + grafikH + gap, availableW, trxH);
+            }
 
-            pnlGrafikWrapper.SetBounds(FormLayoutHelper.Margin, panelTop, grafikW, panelH);
-            pnlTrxWrapper.SetBounds(FormLayoutHelper.Margin + grafikW + gap, panelTop, trxW, panelH);
-
-            pnlGrafik.Size = new Size(Math.Max(200, pnlGrafikWrapper.Width - 28), Math.Max(150, panelH - 58));
-            pnlListTrx.Size = new Size(Math.Max(200, pnlTrxWrapper.Width - 16), Math.Max(150, panelH - 54));
+            pnlGrafik.Size = new Size(Math.Max(200, pnlGrafikWrapper.Width - 28), Math.Max(150, pnlGrafikWrapper.Height - 58));
+            pnlListTrx.Size = new Size(Math.Max(200, pnlTrxWrapper.Width - 16), Math.Max(150, pnlTrxWrapper.Height - 54));
         }
 
         // Query database via DataSet dan update 3 label KPI + list transaksi
@@ -107,33 +151,48 @@ namespace Mie_Permana
                 decimal total = row.Total;
                 bool berhasil = row.Status == "Berhasil";
 
-                pnlListTrx.Controls.Add(new Label
+                var itemPanel = new Panel
+                {
+                    Location = new Point(4, y),
+                    Size = new Size(pnlListTrx.Width - 24, 48),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                    BackColor = Color.White
+                };
+
+                itemPanel.Controls.Add(new Label
                 {
                     Text = id,
-                    Location = new Point(8, y + 2),
+                    Location = new Point(4, 2),
                     AutoSize = true,
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(26, 26, 26),
                     BackColor = Color.White
                 });
-                pnlListTrx.Controls.Add(new Label
+                itemPanel.Controls.Add(new Label
                 {
                     Text = waktu.ToString("yyyy-MM-dd HH:mm"),
-                    Location = new Point(8, y + 22),
+                    Location = new Point(4, 22),
                     AutoSize = true,
                     Font = new Font("Segoe UI", 8F),
                     ForeColor = Color.FromArgb(136, 136, 136),
                     BackColor = Color.White
                 });
-                pnlListTrx.Controls.Add(new Label
+
+                int totalWidth = 140;
+                itemPanel.Controls.Add(new Label
                 {
                     Text = AppData.FormatRupiah(total),
-                    Location = new Point(160, y + 2),
-                    AutoSize = true,
+                    Location = new Point(itemPanel.Width - totalWidth - 4, 2),
+                    Size = new Size(totalWidth, 20),
+                    AutoSize = false,
+                    TextAlign = ContentAlignment.TopRight,
+                    Anchor = AnchorStyles.Top | AnchorStyles.Right,
                     Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                     ForeColor = berhasil ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38),
                     BackColor = Color.White
                 });
+
+                pnlListTrx.Controls.Add(itemPanel);
                 y += 54;
             }
         }

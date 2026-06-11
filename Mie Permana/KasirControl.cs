@@ -20,6 +20,7 @@ namespace Mie_Permana
         private List<Produk> _dtProduk = new List<Produk>();
 
         private readonly string[] _arrKategori = { "Semua", "Makanan", "Minuman", "Tambahan" };
+        private int _lastGridMenuWidth = 0;
 
         // Konstruktor untuk class KasirControl
         public KasirControl()
@@ -29,6 +30,8 @@ namespace Mie_Permana
             Load += (_, _) => AturLayout();
             pnlKiri.Paint += FormLayoutHelper.PaintBentukCard;
             pnlKanan.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlKiri.Resize += (s, e) => pnlKiri.Invalidate();
+            pnlKanan.Resize += (s, e) => pnlKanan.Invalidate();
             MuatProdukDariDB();
             TampilkanKategori();
             TampilkanGridMenu();
@@ -47,7 +50,8 @@ namespace Mie_Permana
             FormLayoutHelper.LetakkanDuaKolom(pnlKiri, pnlKanan, this, 336, FormLayoutHelper.GetContentTop(lblS));
 
             int innerH = Math.Max(200, pnlKiri.Height - 110);
-            pnlGridMenu.SetBounds(12, 98, Math.Max(200, pnlKiri.Width - 24), innerH);
+            int newWidth = Math.Max(200, pnlKiri.Width - 24);
+            pnlGridMenu.SetBounds(12, 98, newWidth, innerH);
             txtCariMenu.Width = Math.Max(200, pnlKiri.Width - 24);
             pnlKategori.Width = Math.Max(200, pnlKiri.Width - 24);
 
@@ -59,6 +63,12 @@ namespace Mie_Permana
             garisT.Width = footerW;
             lblSubtotal.SetBounds(pnlFooter.Width - 14 - 162, 12, 162, 22);
             lblTotal.SetBounds(pnlFooter.Width - 14 - 162, 66, 162, 28);
+
+            if (newWidth != _lastGridMenuWidth)
+            {
+                _lastGridMenuWidth = newWidth;
+                TampilkanGridMenu();
+            }
         }
 
         // Method untuk melakukan operasi MuatProdukDariDB
@@ -122,7 +132,8 @@ namespace Mie_Permana
         private void TampilkanGridMenu()
         {
             pnlGridMenu.Controls.Clear();
-            int cols = 3, cw = 176, ch = 148, gx = 10, gy = 10, idx = 0;
+            int cw = 176, ch = 148, gx = 10, gy = 10, idx = 0;
+            int cols = Math.Max(1, (pnlGridMenu.Width - 12) / (cw + gx));
             string cari = txtCariMenu.Text.Trim().ToLower();
 
             // === LINQ: Filter + Sort (OrderBy nama produk A-Z) ===

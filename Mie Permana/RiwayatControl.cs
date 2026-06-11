@@ -25,6 +25,7 @@ namespace Mie_Permana
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
             dgvRiwayat.Paint += FormLayoutHelper.PaintBentukCard;
+            dgvRiwayat.Resize += (s, e) => dgvRiwayat.Invalidate();
             dgvRiwayat.SelectionChanged += (_, _) => PerbaruiTombolAksi();
             MuatDataGrid();
         }
@@ -42,27 +43,62 @@ namespace Mie_Permana
 
             int filterTop = FormLayoutHelper.GetContentTop(lblS);
             int filterH = 29;
-            int actionTop = filterTop + filterH + 9;
             int btnH = 34;
+            int gap = 8;
             int right = ClientSize.Width - FormLayoutHelper.Margin;
-
-            btnCetakPenjualan.SetBounds(right - 190, actionTop, 190, btnH);
-            btnCetak.SetBounds(right - 328, actionTop, 130, btnH);
-
-            btnCetakStruk.SetBounds(FormLayoutHelper.Margin, actionTop, 130, btnH);
-            btnBatalkan.SetBounds(FormLayoutHelper.Margin + 138, actionTop, 110, btnH);
-            btnExport.SetBounds(FormLayoutHelper.Margin + 256, actionTop, 110, btnH);
-            btnExportTxt.SetBounds(FormLayoutHelper.Margin + 374, actionTop, 110, btnH);
+            int availableW = ClientSize.Width - FormLayoutHelper.Margin * 2;
 
             int urutW = 180;
             int statusW = 120;
-            cboUrut.SetBounds(right - urutW, filterTop, urutW, filterH);
-            cboFilterStatus.SetBounds(right - urutW - 8 - statusW, filterTop, statusW, filterH);
+            int minCariW = 180;
+            int neededW = minCariW + gap + statusW + gap + urutW;
+            int currentY = filterTop;
 
-            int cariW = Math.Max(180, cboFilterStatus.Left - FormLayoutHelper.Margin - 8);
-            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, filterH);
+            if (availableW >= neededW)
+            {
+                cboUrut.SetBounds(right - urutW, currentY, urutW, filterH);
+                cboFilterStatus.SetBounds(cboUrut.Left - gap - statusW, currentY, statusW, filterH);
+                txtCari.SetBounds(FormLayoutHelper.Margin, currentY, cboFilterStatus.Left - gap - FormLayoutHelper.Margin, filterH);
+                currentY += filterH + 9;
+            }
+            else
+            {
+                txtCari.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                currentY += filterH + 8;
+                if (availableW >= statusW + gap + urutW)
+                {
+                    cboFilterStatus.SetBounds(FormLayoutHelper.Margin, currentY, statusW, filterH);
+                    cboUrut.SetBounds(FormLayoutHelper.Margin + statusW + gap, currentY, urutW, filterH);
+                    currentY += filterH + 9;
+                }
+                else
+                {
+                    cboFilterStatus.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                    currentY += filterH + 8;
+                    cboUrut.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                    currentY += filterH + 9;
+                }
+            }
 
-            int gridTop = actionTop + btnH + 10;
+            int actionTop = currentY;
+            Control[] buttons = { btnCetakStruk, btnBatalkan, btnExport, btnExportTxt, btnCetak, btnCetakPenjualan };
+            int btnGapX = 8;
+            int btnGapY = 8;
+            int btnX = FormLayoutHelper.Margin;
+            int btnY = actionTop;
+
+            foreach (var btn in buttons)
+            {
+                if (btnX + btn.Width > right)
+                {
+                    btnX = FormLayoutHelper.Margin;
+                    btnY += btnH + btnGapY;
+                }
+                btn.SetBounds(btnX, btnY, btn.Width, btnH);
+                btnX += btn.Width + btnGapX;
+            }
+
+            int gridTop = btnY + btnH + 12;
             dgvRiwayat.SetBounds(
                 FormLayoutHelper.Margin, gridTop,
                 Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),

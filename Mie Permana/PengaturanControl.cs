@@ -32,6 +32,7 @@ namespace Mie_Permana
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
             pnlTab.Paint += FormLayoutHelper.PaintBentukCard;
+            pnlTab.Resize += (s, e) => pnlTab.Invalidate();
             IsiDataAwal();
             _dataAwalSelesai = true;
         }
@@ -52,7 +53,7 @@ namespace Mie_Permana
             pnlTab.SetBounds(FormLayoutHelper.Margin, tabTop, tabW, 44);
 
             int grpTop = tabTop + 44 + 12;
-            int grpH = Math.Max(280, ClientSize.Height - grpTop - FormLayoutHelper.Margin);
+            int grpH = Math.Max(350, ClientSize.Height - grpTop - FormLayoutHelper.Margin);
             int grpW = Math.Max(400, ClientSize.Width - FormLayoutHelper.Margin * 2);
 
             foreach (var grp in new[] { grpUmum, grpAkun, grpPrinter, grpFile })

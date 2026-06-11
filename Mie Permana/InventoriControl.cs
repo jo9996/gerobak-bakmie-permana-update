@@ -18,9 +18,11 @@ namespace Mie_Permana
         public InventoriControl()
         {
             InitializeComponent();
+            dgvProduk.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             Resize += (_, _) => AturLayout();
             Load += (_, _) => AturLayout();
             dgvProduk.Paint += FormLayoutHelper.PaintBentukCard;
+            dgvProduk.Resize += (s, e) => dgvProduk.Invalidate();
             IsiComboKategori();
             AmbilDataDariDB();
         }
@@ -38,24 +40,62 @@ namespace Mie_Permana
 
             int filterTop = FormLayoutHelper.GetContentTop(lblS);
             int filterH = 29;
-            int actionTop = filterTop + filterH + 9;
             int btnH = 34;
+            int gap = 8;
             int right = ClientSize.Width - FormLayoutHelper.Margin;
-
-            btnTambah.SetBounds(right - 160, actionTop, 160, btnH);
-            btnCetakLaporan.SetBounds(right - 324, actionTop, 150, btnH);
-            btnExport.SetBounds(right - 444, actionTop, 110, btnH);
-            btnExportTxt.SetBounds(right - 562, actionTop, 110, btnH);
+            int availableW = ClientSize.Width - FormLayoutHelper.Margin * 2;
 
             int urutW = 190;
             int katW = 140;
-            cboUrut.SetBounds(right - urutW, filterTop, urutW, filterH);
-            cboFilterKategori.SetBounds(right - urutW - 8 - katW, filterTop, katW, filterH);
+            int minCariW = 180;
+            int neededW = minCariW + gap + katW + gap + urutW;
+            int currentY = filterTop;
 
-            int cariW = Math.Max(180, cboFilterKategori.Left - FormLayoutHelper.Margin - 8);
-            txtCari.SetBounds(FormLayoutHelper.Margin, filterTop, cariW, filterH);
+            if (availableW >= neededW)
+            {
+                cboUrut.SetBounds(right - urutW, currentY, urutW, filterH);
+                cboFilterKategori.SetBounds(cboUrut.Left - gap - katW, currentY, katW, filterH);
+                txtCari.SetBounds(FormLayoutHelper.Margin, currentY, cboFilterKategori.Left - gap - FormLayoutHelper.Margin, filterH);
+                currentY += filterH + 9;
+            }
+            else
+            {
+                txtCari.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                currentY += filterH + 8;
+                if (availableW >= katW + gap + urutW)
+                {
+                    cboFilterKategori.SetBounds(FormLayoutHelper.Margin, currentY, katW, filterH);
+                    cboUrut.SetBounds(FormLayoutHelper.Margin + katW + gap, currentY, urutW, filterH);
+                    currentY += filterH + 9;
+                }
+                else
+                {
+                    cboFilterKategori.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                    currentY += filterH + 8;
+                    cboUrut.SetBounds(FormLayoutHelper.Margin, currentY, availableW, filterH);
+                    currentY += filterH + 9;
+                }
+            }
 
-            int gridTop = actionTop + btnH + 10;
+            int actionTop = currentY;
+            Control[] buttons = { btnExportTxt, btnExport, btnCetakLaporan, btnTambah };
+            int btnGapX = 8;
+            int btnGapY = 8;
+            int btnX = FormLayoutHelper.Margin;
+            int btnY = actionTop;
+
+            foreach (var btn in buttons)
+            {
+                if (btnX + btn.Width > right)
+                {
+                    btnX = FormLayoutHelper.Margin;
+                    btnY += btnH + btnGapY;
+                }
+                btn.SetBounds(btnX, btnY, btn.Width, btnH);
+                btnX += btn.Width + btnGapX;
+            }
+
+            int gridTop = btnY + btnH + 12;
             dgvProduk.SetBounds(
                 FormLayoutHelper.Margin, gridTop,
                 Math.Max(300, ClientSize.Width - FormLayoutHelper.Margin * 2),

@@ -6,20 +6,20 @@ using System.Collections.Generic;
 namespace Mie_Permana
 {
     // Helper class untuk koneksi ADO.NET ke SQL Server
-    // Week 9 - ADO.NET: Connection, Command, DataReader, DataAdapter
+    // ADO.NET: Connection, Command, DataReader, DataAdapter
     public static class DatabaseHelper
     {
         // ── Connection String 
         private static readonly string _connectionString =
             @"Data Source=.\SQLEXPRESS;Initial Catalog=Mie Permana;Integrated Security=True;TrustServerCertificate=True;";
 
-        // ── Method: buat koneksi baru (Week 9 - Connection Object) ──
+        // ── Method: buat koneksi baru (Connection Object) ──
         public static SqlConnection BuatKoneksi()
         {
             return new SqlConnection(_connectionString);
         }
 
-        // ── Method: test koneksi (Week 9) ─────────────────
+        // ── Method: test koneksi ──
         public static bool TestKoneksi()
         {
             try
@@ -125,7 +125,7 @@ namespace Mie_Permana
 
         // ── PENGGUNA ──
 
-        // Cek login dari database (Week 9 - DataReader)
+        // Cek login dari database (DataReader)
         public static Pengguna? CekLogin(string username, string password)
         {
             username = PastikanTeksWajib(username, nameof(username));
@@ -238,9 +238,9 @@ namespace Mie_Permana
             }
         }
 
-        // ── PRODUK — CRUD (Week 10) ──
+        // ── PRODUK — CRUD ──
 
-        // Ambil semua produk (Week 9 - DataReader + List<Produk>)
+        // Ambil semua produk (DataReader + List<Produk>)
         public static List<Produk> AmbilSemuaProduk()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -454,7 +454,7 @@ namespace Mie_Permana
             return 1;
         }
 
-        // ── TRANSAKSI (Week 10 - INSERT + Transaction) ──
+        // ── TRANSAKSI (INSERT + Transaction) ──
 
         // Simpan transaksi lengkap dengan detail
         // Menggunakan SqlTransaction untuk atomicity
