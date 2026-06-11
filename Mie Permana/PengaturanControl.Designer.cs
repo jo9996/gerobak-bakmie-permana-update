@@ -13,6 +13,7 @@ namespace Mie_Permana
         private System.Windows.Forms.Button btnTabUmum;
         private System.Windows.Forms.Button btnTabAkun;
         private System.Windows.Forms.Button btnTabPrinter;
+        private System.Windows.Forms.Button btnTabFile;
 
         // GroupBox konten tab Umum
         private System.Windows.Forms.GroupBox grpUmum;
@@ -46,6 +47,15 @@ namespace Mie_Permana
         private System.Windows.Forms.ComboBox cboKertas;
         private System.Windows.Forms.Button btnSimpanPrinter;
 
+        // GroupBox konten tab File & Stream
+        private System.Windows.Forms.GroupBox grpFile;
+        private System.Windows.Forms.Label lblFileTitle;
+        private System.Windows.Forms.Label lblFileSub;
+        private System.Windows.Forms.TextBox txtReadContent;
+        private System.Windows.Forms.Button btnReadTxt;
+        private System.Windows.Forms.TextBox txtWriteContent;
+        private System.Windows.Forms.Button btnWriteTxt;
+
 
 
         protected override void Dispose(bool disposing)
@@ -62,6 +72,7 @@ namespace Mie_Permana
             btnTabUmum = new Button();
             btnTabAkun = new Button();
             btnTabPrinter = new Button();
+            btnTabFile = new Button();
 
             grpUmum = new GroupBox();
             lblUmumTitle = new Label();
@@ -89,10 +100,20 @@ namespace Mie_Permana
             lblKertas = new Label();
             cboKertas = new ComboBox();
             btnSimpanPrinter = new Button();
+
+            grpFile = new GroupBox();
+            lblFileTitle = new Label();
+            lblFileSub = new Label();
+            txtReadContent = new TextBox();
+            btnReadTxt = new Button();
+            txtWriteContent = new TextBox();
+            btnWriteTxt = new Button();
+
             pnlTab.SuspendLayout();
             grpUmum.SuspendLayout();
             grpAkun.SuspendLayout();
             grpPrinter.SuspendLayout();
+            grpFile.SuspendLayout();
             SuspendLayout();
             // 
             // lblJ
@@ -125,9 +146,10 @@ namespace Mie_Permana
             pnlTab.Controls.Add(btnTabUmum);
             pnlTab.Controls.Add(btnTabAkun);
             pnlTab.Controls.Add(btnTabPrinter);
+            pnlTab.Controls.Add(btnTabFile);
             pnlTab.Location = new Point(68, 128);
             pnlTab.Name = "pnlTab";
-            pnlTab.Size = new Size(346, 44);
+            pnlTab.Size = new Size(460, 44);
             pnlTab.TabIndex = 2;
             // 
             // btnTabUmum
@@ -177,6 +199,22 @@ namespace Mie_Permana
             btnTabPrinter.Text = "Printer";
             btnTabPrinter.UseVisualStyleBackColor = false;
             btnTabPrinter.Click += btnTabPrinter_Click;
+            // 
+            // btnTabFile
+            // 
+            btnTabFile.BackColor = Color.FromArgb(245, 240, 235);
+            btnTabFile.Cursor = Cursors.Hand;
+            btnTabFile.FlatAppearance.BorderSize = 0;
+            btnTabFile.FlatStyle = FlatStyle.Flat;
+            btnTabFile.Font = new Font("Segoe UI", 9.5F);
+            btnTabFile.ForeColor = Color.FromArgb(136, 136, 136);
+            btnTabFile.Location = new Point(346, 4);
+            btnTabFile.Name = "btnTabFile";
+            btnTabFile.Size = new Size(110, 36);
+            btnTabFile.TabIndex = 3;
+            btnTabFile.Text = "File Stream";
+            btnTabFile.UseVisualStyleBackColor = false;
+            btnTabFile.Click += btnTabFile_Click;
 
             // 
             // grpUmum
@@ -504,6 +542,104 @@ namespace Mie_Permana
             btnSimpanPrinter.UseVisualStyleBackColor = false;
             btnSimpanPrinter.Click += btnSimpanPrinter_Click;
             // 
+            // grpFile
+            // 
+            grpFile.BackColor = Color.White;
+            grpFile.Controls.Add(lblFileTitle);
+            grpFile.Controls.Add(lblFileSub);
+            grpFile.Controls.Add(txtReadContent);
+            grpFile.Controls.Add(btnReadTxt);
+            grpFile.Controls.Add(txtWriteContent);
+            grpFile.Controls.Add(btnWriteTxt);
+            grpFile.Location = new Point(68, 184);
+            grpFile.Name = "grpFile";
+            grpFile.Size = new Size(640, 370);
+            grpFile.TabIndex = 6;
+            grpFile.TabStop = false;
+            grpFile.Text = "File & Stream";
+            grpFile.Visible = false;
+            // 
+            // lblFileTitle
+            // 
+            lblFileTitle.AutoSize = true;
+            lblFileTitle.BackColor = Color.White;
+            lblFileTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblFileTitle.ForeColor = Color.FromArgb(26, 26, 26);
+            lblFileTitle.Location = new Point(18, 16);
+            lblFileTitle.Name = "lblFileTitle";
+            lblFileTitle.Size = new Size(160, 28);
+            lblFileTitle.TabIndex = 0;
+            lblFileTitle.Text = "File Stream Handling";
+            // 
+            // lblFileSub
+            // 
+            lblFileSub.AutoSize = true;
+            lblFileSub.BackColor = Color.White;
+            lblFileSub.Font = new Font("Segoe UI", 8.5F);
+            lblFileSub.ForeColor = Color.FromArgb(136, 136, 136);
+            lblFileSub.Location = new Point(18, 44);
+            lblFileSub.Name = "lblFileSub";
+            lblFileSub.Size = new Size(320, 20);
+            lblFileSub.TabIndex = 1;
+            lblFileSub.Text = "Membaca dan menulis berkas TXT secara langsung.";
+            // 
+            // txtReadContent
+            // 
+            txtReadContent.BorderStyle = BorderStyle.FixedSingle;
+            txtReadContent.Font = new Font("Segoe UI", 9.5F);
+            txtReadContent.Location = new Point(18, 80);
+            txtReadContent.Multiline = true;
+            txtReadContent.Name = "txtReadContent";
+            txtReadContent.ReadOnly = true;
+            txtReadContent.ScrollBars = ScrollBars.Vertical;
+            txtReadContent.Size = new Size(290, 150);
+            txtReadContent.TabIndex = 2;
+            // 
+            // btnReadTxt
+            // 
+            btnReadTxt.BackColor = Color.FromArgb(232, 71, 10);
+            btnReadTxt.Cursor = Cursors.Hand;
+            btnReadTxt.FlatAppearance.BorderSize = 0;
+            btnReadTxt.FlatStyle = FlatStyle.Flat;
+            btnReadTxt.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnReadTxt.ForeColor = Color.White;
+            btnReadTxt.Location = new Point(18, 240);
+            btnReadTxt.Name = "btnReadTxt";
+            btnReadTxt.Size = new Size(150, 36);
+            btnReadTxt.TabIndex = 3;
+            btnReadTxt.Text = "Baca read.txt";
+            btnReadTxt.UseVisualStyleBackColor = false;
+            btnReadTxt.Click += btnReadTxt_Click;
+            // 
+            // txtWriteContent
+            // 
+            txtWriteContent.BorderStyle = BorderStyle.FixedSingle;
+            txtWriteContent.Font = new Font("Segoe UI", 9.5F);
+            txtWriteContent.Location = new Point(328, 80);
+            txtWriteContent.Multiline = true;
+            txtWriteContent.Name = "txtWriteContent";
+            txtWriteContent.ScrollBars = ScrollBars.Vertical;
+            txtWriteContent.Size = new Size(290, 150);
+            txtWriteContent.TabIndex = 4;
+            // 
+            // btnWriteTxt
+            // 
+            btnWriteTxt.BackColor = Color.FromArgb(232, 71, 10);
+            btnWriteTxt.Cursor = Cursors.Hand;
+            btnWriteTxt.FlatAppearance.BorderSize = 0;
+            btnWriteTxt.FlatStyle = FlatStyle.Flat;
+            btnWriteTxt.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnWriteTxt.ForeColor = Color.White;
+            btnWriteTxt.Location = new Point(328, 240);
+            btnWriteTxt.Name = "btnWriteTxt";
+            btnWriteTxt.Size = new Size(150, 36);
+            btnWriteTxt.TabIndex = 5;
+            btnWriteTxt.Text = "Tulis write.txt";
+            btnWriteTxt.UseVisualStyleBackColor = false;
+            btnWriteTxt.Click += btnWriteTxt_Click;
+            // 
+            // PengaturanControl
+            // 
             BackColor = Color.FromArgb(245, 240, 235);
             ClientSize = new Size(980, 680);
             Controls.Add(lblJ);
@@ -512,6 +648,7 @@ namespace Mie_Permana
             Controls.Add(grpUmum);
             Controls.Add(grpAkun);
             Controls.Add(grpPrinter);
+            Controls.Add(grpFile);
             Font = new Font("Segoe UI", 9.5F);
             Name = "PengaturanControl";
             Text = "Pengaturan";
@@ -522,6 +659,8 @@ namespace Mie_Permana
             grpAkun.PerformLayout();
             grpPrinter.ResumeLayout(false);
             grpPrinter.PerformLayout();
+            grpFile.ResumeLayout(false);
+            grpFile.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }

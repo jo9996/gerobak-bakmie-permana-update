@@ -6,13 +6,14 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>Dialog parameter filter kategori untuk laporan inventori.</summary>
+    // Dialog parameter filter kategori untuk laporan inventori.
     public class CetakLaporanInventoriParameterDialog : Form
     {
         private readonly ComboBox cboKategori;
 
         public string Kategori => cboKategori.SelectedItem?.ToString() ?? "Semua";
 
+        // Inisialisasi dialog parameter filter kategori untuk laporan inventori
         public CetakLaporanInventoriParameterDialog()
         {
             Text = "Parameter Laporan Inventori";
@@ -41,10 +42,8 @@ namespace Mie_Permana
             try
             {
                 var dtKat = DatabaseHelper.AmbilSemuaKategori();
-                foreach (var nama in dtKat.AsEnumerable()
-                    .Select(r => r["NamaKategori"]?.ToString())
-                    .Where(n => !string.IsNullOrWhiteSpace(n)))
-                    cboKategori.Items.Add(nama);
+                foreach (var kat in dtKat.Where(k => !string.IsNullOrWhiteSpace(k.NamaKategori)))
+                    cboKategori.Items.Add(kat.NamaKategori);
             }
             catch { /* fallback: Semua saja */ }
             cboKategori.SelectedIndex = 0;

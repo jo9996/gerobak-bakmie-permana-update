@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.IO;
@@ -7,14 +8,14 @@ using System.Text;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Week 11 — FileStream: export CSV/Excel (pemisah ; agar tabel terbaca di Excel Indonesia).
-    /// </summary>
+    // Deskripsi:
+    // Week 11 — FileStream: export CSV/Excel (pemisah ; agar tabel terbaca di Excel Indonesia).
+    
     public static class FileStreamHelper
     {
         private const int BufferSize = 8192;
 
-        /// <summary>Pemisah kolom — titik koma supaya Excel Indonesia memecah ke banyak kolom, bukan satu baris.</summary>
+        // Pemisah kolom — titik koma supaya Excel Indonesia memecah ke banyak kolom, bukan satu baris.
         private const char Delimiter = ';';
 
         private static readonly string[] HeaderTabel = {
@@ -23,7 +24,7 @@ namespace Mie_Permana
 
         public static void TulisCsvLaporanTransaksi(
             string path,
-            DataTable dt,
+            List<Transaksi> dt,
             string judulLaporan,
             string namaToko,
             string alamatToko,
@@ -53,7 +54,7 @@ namespace Mie_Permana
                 waktuCetak.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
             TulisBaris(writer, "Dicetak Oleh", NormalisasiTeks(dicetakOleh));
             TulisBaris(writer, "Jumlah Record",
-                dt.Rows.Count.ToString(CultureInfo.InvariantCulture));
+                dt.Count.ToString(CultureInfo.InvariantCulture));
             TulisBarisKosong(writer);
 
             // ── Header tabel transaksi (satu baris, banyak kolom) ───────────
@@ -64,12 +65,10 @@ namespace Mie_Permana
             int countBatal = 0;
             decimal grandTotal = 0;
 
-            foreach (DataRow row in dt.Rows)
+            foreach (var row in dt)
             {
-                string status = NormalisasiStatus(row["Status"]?.ToString());
-                decimal total = row["Total"] != DBNull.Value
-                    ? Convert.ToDecimal(row["Total"])
-                    : 0;
+                string status = NormalisasiStatus(row.Status);
+                decimal total = row.Total;
 
                 if (status == "Berhasil")
                 {
@@ -82,10 +81,10 @@ namespace Mie_Permana
                 }
 
                 TulisBaris(writer,
-                    NormalisasiId(row["Id"]?.ToString()),
-                    NormalisasiWaktu(row["Waktu"]),
-                    NormalisasiTeks(row["Kasir"]?.ToString()),
-                    NormalisasiAngka(row["JumlahItem"]),
+                    NormalisasiId(row.Id),
+                    NormalisasiWaktu(row.Waktu),
+                    NormalisasiTeks(row.NamaKasir),
+                    NormalisasiAngka(row.JumlahItem),
                     NormalisasiRupiah(total),
                     status);
             }
@@ -94,7 +93,7 @@ namespace Mie_Permana
             TulisBarisKosong(writer);
             TulisBaris(writer, "RINGKASAN");
             TulisBaris(writer, "Total Transaksi",
-                dt.Rows.Count.ToString(CultureInfo.InvariantCulture));
+                dt.Count.ToString(CultureInfo.InvariantCulture));
             TulisBaris(writer, "Transaksi Berhasil",
                 countBerhasil.ToString(CultureInfo.InvariantCulture));
             TulisBaris(writer, "Transaksi Batal",
@@ -106,7 +105,8 @@ namespace Mie_Permana
             fs.Flush(true);
         }
 
-        public static void TulisCsvKeFile(string path, DataTable dt) =>
+        // Method untuk melakukan operasi TulisCsvKeFile
+        public static void TulisCsvKeFile(string path, List<Transaksi> dt) =>
             TulisCsvLaporanTransaksi(
                 path, dt,
                 judulLaporan: "LAPORAN RIWAYAT TRANSAKSI",
@@ -115,18 +115,23 @@ namespace Mie_Permana
                 teleponToko: AppData.TeleponToko,
                 dicetakOleh: string.IsNullOrEmpty(AppData.NamaPengguna) ? "Sistem" : AppData.NamaPengguna);
 
+        // Method untuk melakukan operasi TulisBaris
         private static void TulisBaris(StreamWriter writer, params string[] kolom) =>
             writer.WriteLine(string.Join(Delimiter, kolom.Select(EscapeField)));
 
+        // Method untuk melakukan operasi TulisBarisKosong
         private static void TulisBarisKosong(StreamWriter writer) =>
             writer.WriteLine();
 
+        // Method untuk melakukan operasi NormalisasiId
         private static string NormalisasiId(string? id) =>
             NormalisasiTeks(id).ToUpperInvariant();
 
+        // Method untuk melakukan operasi NormalisasiTeks
         private static string NormalisasiTeks(string? teks) =>
             (teks ?? string.Empty).Trim();
 
+        // Method untuk melakukan operasi NormalisasiStatus
         private static string NormalisasiStatus(string? status)
         {
             string s = NormalisasiTeks(status);
@@ -136,29 +141,32 @@ namespace Mie_Permana
             return string.IsNullOrEmpty(s) ? "Tidak Diketahui" : s;
         }
 
+        // Method untuk melakukan operasi NormalisasiWaktu
         private static string NormalisasiWaktu(object? waktu)
         {
             if (waktu == null || waktu == DBNull.Value) return "";
             return Convert.ToDateTime(waktu).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         }
 
+        // Method untuk melakukan operasi NormalisasiAngka
         private static string NormalisasiAngka(object? nilai)
         {
             if (nilai == null || nilai == DBNull.Value) return "0";
             return Convert.ToInt32(nilai).ToString(CultureInfo.InvariantCulture);
         }
 
+        // Method untuk melakukan operasi NormalisasiRupiah
         private static string NormalisasiRupiah(decimal total) =>
             decimal.Truncate(total).ToString("0", CultureInfo.InvariantCulture);
 
-        /// <summary>Folder default untuk demo File &amp; Stream (read.txt / write.txt).</summary>
+        // Folder default untuk demo File &amp; Stream (read.txt / write.txt).
         public static string FolderDataAplikasi =>
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
 
         public static string PathReadTxt => Path.Combine(FolderDataAplikasi, "read.txt");
         public static string PathWriteTxt => Path.Combine(FolderDataAplikasi, "write.txt");
 
-        /// <summary>Baca seluruh isi file teks memakai StreamReader + FileStream.</summary>
+        // Baca seluruh isi file teks memakai StreamReader + FileStream.
         public static string BacaFileTeks(string path)
         {
             using FileStream fs = new FileStream(
@@ -167,7 +175,7 @@ namespace Mie_Permana
             return reader.ReadToEnd();
         }
 
-        /// <summary>Tulis konten ke file teks memakai StreamWriter + FileStream.</summary>
+        // Tulis konten ke file teks memakai StreamWriter + FileStream.
         public static void TulisFileTeks(string path, string konten)
         {
             string? folder = Path.GetDirectoryName(path);
@@ -185,13 +193,13 @@ namespace Mie_Permana
             fs.Flush(true);
         }
 
-        /// <summary>Baca file read.txt dari folder Data aplikasi.</summary>
+        // Baca file read.txt dari folder Data aplikasi.
         public static string BacaReadTxt() => BacaFileTeks(PathReadTxt);
 
-        /// <summary>Tulis konten ke write.txt di folder Data aplikasi.</summary>
+        // Tulis konten ke write.txt di folder Data aplikasi.
         public static void TulisWriteTxt(string konten) => TulisFileTeks(PathWriteTxt, konten);
 
-        /// <summary>Pastikan read.txt ada dengan konten contoh bila belum dibuat.</summary>
+        // Pastikan read.txt ada dengan konten contoh bila belum dibuat.
         public static void PastikanReadTxtContoh()
         {
             if (File.Exists(PathReadTxt)) return;
@@ -202,8 +210,8 @@ namespace Mie_Permana
                 $"Dibuat: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         }
 
-        /// <summary>Export DataTable produk ke CSV sederhana.</summary>
-        public static void TulisCsvInventori(string path, DataTable dt)
+        // Export List<Produk> produk ke CSV sederhana.
+        public static void TulisCsvInventori(string path, List<Produk> list)
         {
             using FileStream fs = new FileStream(
                 path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: false);
@@ -213,13 +221,13 @@ namespace Mie_Permana
             };
 
             TulisBaris(writer, "Nama Produk", "Kategori", "Harga (Rp)", "Stok", "Status");
-            foreach (DataRow row in dt.Rows)
+            foreach (var p in list)
             {
-                int stok = Convert.ToInt32(row["Stok"]);
+                int stok = p.Stok;
                 TulisBaris(writer,
-                    NormalisasiTeks(row["NamaProduk"]?.ToString()),
-                    NormalisasiTeks(row["Kategori"]?.ToString()),
-                    NormalisasiAngka(row["Harga"]),
+                    NormalisasiTeks(p.NamaProduk),
+                    NormalisasiTeks(p.Kategori),
+                    NormalisasiAngka(p.Harga),
                     stok.ToString(CultureInfo.InvariantCulture),
                     stok < 10 ? "Low Stock" : "In Stock");
             }
@@ -227,6 +235,129 @@ namespace Mie_Permana
             fs.Flush(true);
         }
 
+        // Export List<Transaksi> transaksi ke TXT terformat rapi.
+        public static void TulisTxtLaporanTransaksi(
+            string path,
+            List<Transaksi> dt,
+            string judulLaporan,
+            string namaToko,
+            string alamatToko,
+            string teleponToko,
+            string dicetakOleh)
+        {
+            using FileStream fs = new FileStream(
+                path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: false);
+
+            using var writer = new StreamWriter(
+                fs, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true))
+            {
+                NewLine = "\r\n"
+            };
+
+            DateTime waktuCetak = DateTime.Now;
+
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine($" {judulLaporan}");
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine($"Nama Toko    : {namaToko}");
+            writer.WriteLine($"Alamat       : {alamatToko}");
+            writer.WriteLine($"Telepon      : {teleponToko}");
+            writer.WriteLine($"Dicetak Pada : {waktuCetak.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}");
+            writer.WriteLine($"Dicetak Oleh : {NormalisasiTeks(dicetakOleh)}");
+            writer.WriteLine($"Jumlah Record: {dt.Count}");
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine();
+
+            // Table Header
+            string format = "| {0,-18} | {1,-19} | {2,-18} | {3,12} | {4,15} | {5,-12} |";
+            string line = "------------------------------------------------------------------------------------------------------";
+            writer.WriteLine(line);
+            writer.WriteLine(string.Format(format, "ID Transaksi", "Waktu", "Kasir", "Jumlah Item", "Total (Rp)", "Status"));
+            writer.WriteLine(line);
+
+            int countBerhasil = 0;
+            int countBatal = 0;
+            decimal grandTotal = 0;
+
+            foreach (var row in dt)
+            {
+                string status = NormalisasiStatus(row.Status);
+                decimal total = row.Total;
+
+                if (status == "Berhasil")
+                {
+                    countBerhasil++;
+                    grandTotal += total;
+                }
+                else
+                {
+                    countBatal++;
+                }
+
+                string idStr = NormalisasiId(row.Id);
+                string waktuStr = NormalisasiWaktu(row.Waktu);
+                string kasirStr = NormalisasiTeks(row.NamaKasir);
+                string qtyStr = NormalisasiAngka(row.JumlahItem);
+                string totalStr = NormalisasiRupiah(total);
+
+                writer.WriteLine(string.Format(format, idStr, waktuStr, kasirStr, qtyStr, totalStr, status));
+            }
+            writer.WriteLine(line);
+            writer.WriteLine();
+
+            writer.WriteLine("RINGKASAN:");
+            writer.WriteLine($"Total Transaksi    : {dt.Count}");
+            writer.WriteLine($"Transaksi Berhasil : {countBerhasil}");
+            writer.WriteLine($"Transaksi Batal    : {countBatal}");
+            writer.WriteLine($"Grand Total (Rp)   : {grandTotal.ToString("0", CultureInfo.InvariantCulture)}");
+            writer.WriteLine("====================================================================================================");
+
+            writer.Flush();
+            fs.Flush(true);
+        }
+
+        // Export List<Produk> produk ke TXT terformat rapi.
+        public static void TulisTxtInventori(string path, List<Produk> list)
+        {
+            using FileStream fs = new FileStream(
+                path, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, useAsync: false);
+            using var writer = new StreamWriter(fs, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true))
+            {
+                NewLine = "\r\n"
+            };
+
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine("                                   LAPORAN INVENTORI PRODUK                                        ");
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine($"Dicetak Pada : {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}");
+            writer.WriteLine($"Jumlah Item  : {list.Count}");
+            writer.WriteLine("====================================================================================================");
+            writer.WriteLine();
+
+            string format = "| {0,-30} | {1,-20} | {2,15} | {3,10} | {4,-12} |";
+            string line = "------------------------------------------------------------------------------------------------------";
+            writer.WriteLine(line);
+            writer.WriteLine(string.Format(format, "Nama Produk", "Kategori", "Harga (Rp)", "Stok", "Status"));
+            writer.WriteLine(line);
+
+            foreach (var p in list)
+            {
+                int stok = p.Stok;
+                string namaStr = NormalisasiTeks(p.NamaProduk);
+                string katStr = NormalisasiTeks(p.Kategori);
+                string hargaStr = NormalisasiAngka(p.Harga);
+                string stokStr = stok.ToString(CultureInfo.InvariantCulture);
+                string statusStr = stok < 10 ? "Low Stock" : "In Stock";
+
+                writer.WriteLine(string.Format(format, namaStr, katStr, hargaStr, stokStr, statusStr));
+            }
+            writer.WriteLine(line);
+
+            writer.Flush();
+            fs.Flush(true);
+        }
+
+        // Method untuk melakukan operasi BacaFileKeByteArray
         public static byte[] BacaFileKeByteArray(string path)
         {
             using FileStream fs = new FileStream(
@@ -247,6 +378,7 @@ namespace Mie_Permana
             return buffer;
         }
 
+        // Method untuk melakukan operasi TulisByteArrayKeFile
         public static void TulisByteArrayKeFile(string path, byte[] data)
         {
             using FileStream fs = new FileStream(
@@ -256,6 +388,7 @@ namespace Mie_Permana
             fs.Flush(true);
         }
 
+        // Method untuk melakukan operasi SalinStream
         public static void SalinStream(Stream sumber, Stream tujuan)
         {
             byte[] buffer = new byte[BufferSize];
@@ -264,6 +397,7 @@ namespace Mie_Permana
                 tujuan.Write(buffer, 0, read);
         }
 
+        // Method untuk melakukan operasi EscapeField
         private static string EscapeField(string value)
         {
             if (value.Contains(Delimiter) || value.Contains('"') ||

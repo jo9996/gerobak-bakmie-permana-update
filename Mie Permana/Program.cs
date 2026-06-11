@@ -3,6 +3,7 @@ namespace Mie_Permana
     internal static class Program
     {
         [STAThread]
+        // Method untuk melakukan operasi Main
         static void Main()
         {
             ApplicationConfiguration.Initialize();

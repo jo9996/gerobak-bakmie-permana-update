@@ -6,12 +6,12 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Crystal Report — laporan inventori stok produk (Header, Detail, Footer, Print Preview).
-    /// </summary>
+    // Deskripsi:
+    // Crystal Report — laporan inventori stok produk (Header, Detail, Footer, Print Preview).
+    
     public class LaporanInventori
     {
-        private readonly DataTable _dt;
+        private readonly List<Produk> _dt;
         private readonly string _namaToko;
         private readonly string _alamatToko;
         private readonly string _teleponToko;
@@ -37,7 +37,7 @@ namespace Mie_Permana
         private static readonly Color ColorSuccess = Color.FromArgb(22, 163, 74);
         private static readonly Color ColorDanger = Color.FromArgb(220, 38, 38);
 
-        public LaporanInventori(DataTable dt, string namaToko, string alamatToko, string teleponToko,
+        public LaporanInventori(List<Produk> dt, string namaToko, string alamatToko, string teleponToko,
             string? filterText = null)
         {
             _dt = dt;
@@ -48,6 +48,7 @@ namespace Mie_Permana
             _filterText = filterText;
         }
 
+        // Method untuk melakukan operasi TampilkanCrystalReport
         public void TampilkanCrystalReport(IWin32Window? owner = null)
         {
             _rowIndex = 0;
@@ -57,6 +58,7 @@ namespace Mie_Permana
             else frm.ShowDialog();
         }
 
+        // Method untuk melakukan operasi BuatPrintDocument
         private PrintDocument BuatPrintDocument()
         {
             var doc = new PrintDocument();
@@ -67,6 +69,7 @@ namespace Mie_Permana
             return doc;
         }
 
+        // Menangani event untuk OnPrintPage
         private void OnPrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics!;
@@ -96,7 +99,7 @@ namespace Mie_Permana
                 using var brGray = new SolidBrush(Color.FromArgb(130, 130, 130));
                 g.DrawString("Dicetak pada: " + _tanggalCetak.ToString("dddd, dd MMMM yyyy HH:mm"),
                     FntSubTitle, brGray, x0, y);
-                g.DrawString("Total " + _dt.Rows.Count + " produk", FntSubTitle, brGray, x0 + pageWidth - 120, y);
+                g.DrawString("Total " + _dt.Count + " produk", FntSubTitle, brGray, x0 + pageWidth - 120, y);
                 y += 22;
 
                 if (!string.IsNullOrWhiteSpace(_filterText))
@@ -122,9 +125,9 @@ namespace Mie_Permana
             y += 28;
 
             int rowH = 22, maxY = page.Bottom - MarginBottom - 60;
-            while (_rowIndex < _dt.Rows.Count && y + rowH < maxY)
+            while (_rowIndex < _dt.Count && y + rowH < maxY)
             {
-                DrawTableRow(g, x0, y, pageWidth, _dt.Rows[_rowIndex], _rowIndex % 2 == 1, rowH);
+                DrawTableRow(g, x0, y, pageWidth, _dt[_rowIndex], _rowIndex % 2 == 1, rowH);
                 y += rowH;
                 _rowIndex++;
             }
@@ -132,12 +135,13 @@ namespace Mie_Permana
             g.DrawLine(new Pen(ColorBorder, 0.5f), x0, y, x0 + pageWidth, y);
             y += 12;
 
-            bool isLastPage = _rowIndex >= _dt.Rows.Count;
+            bool isLastPage = _rowIndex >= _dt.Count;
             if (isLastPage) DrawSummary(g, x0, y, pageWidth);
             DrawFooter(g, page, isLastPage);
             e.HasMorePages = !isLastPage;
         }
 
+        // Method untuk melakukan operasi DrawTableHeader
         private void DrawTableHeader(Graphics g, int x0, int y, int pageWidth)
         {
             g.FillRectangle(new SolidBrush(ColorAccent), x0, y, pageWidth, 28);
@@ -145,6 +149,7 @@ namespace Mie_Permana
             for (int i = 0; i < _colHeaders.Length; i++)
             {
                 g.DrawString(_colHeaders[i], FntHeader, Brushes.White,
+                    // Method untuk melakukan operasi RectangleF
                     new RectangleF(cx, y + 6, _colWidths[i] - 6, 20),
                     new StringFormat { Alignment = i >= 3 ? StringAlignment.Far : StringAlignment.Near,
                         LineAlignment = StringAlignment.Center });
@@ -152,17 +157,18 @@ namespace Mie_Permana
             }
         }
 
-        private void DrawTableRow(Graphics g, int x0, int y, int pageWidth, DataRow row, bool alt, int rowH)
+        // Method untuk melakukan operasi DrawTableRow
+        private void DrawTableRow(Graphics g, int x0, int y, int pageWidth, Produk row, bool alt, int rowH)
         {
             if (alt) g.FillRectangle(new SolidBrush(ColorRowAlt), x0, y, pageWidth, rowH);
 
-            int stok = Convert.ToInt32(row["Stok"]);
+            int stok = row.Stok;
             string status = stok < 10 ? "Low Stock" : "In Stock";
             string[] vals = {
                 (_rowIndex + 1).ToString(),
-                row["NamaProduk"]?.ToString() ?? "",
-                row["Kategori"]?.ToString() ?? "",
-                AppData.FormatRupiah(Convert.ToInt32(row["Harga"])),
+                row.NamaProduk,
+                row.Kategori,
+                AppData.FormatRupiah(row.Harga),
                 stok + " unit",
                 status
             };
@@ -175,6 +181,7 @@ namespace Mie_Permana
                     : Brushes.Black;
                 Font fnt = (i == 5 || i == 1) ? FntBodyBold : FntBody;
                 g.DrawString(vals[i], fnt, br,
+                    // Method untuk melakukan operasi RectangleF
                     new RectangleF(cx, y + 3, _colWidths[i] - 6, rowH - 4),
                     new StringFormat { Alignment = i >= 3 ? StringAlignment.Far : StringAlignment.Near,
                         LineAlignment = StringAlignment.Center,
@@ -184,12 +191,13 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi DrawSummary
         private void DrawSummary(Graphics g, int x0, int y, int pageWidth)
         {
             int inStock = 0, lowStock = 0, totalStok = 0;
-            foreach (DataRow row in _dt.Rows)
+            foreach (var row in _dt)
             {
-                int stok = Convert.ToInt32(row["Stok"]);
+                int stok = row.Stok;
                 totalStok += stok;
                 if (stok < 10) lowStock++; else inStock++;
             }
@@ -204,6 +212,7 @@ namespace Mie_Permana
             g.DrawString("RINGKASAN INVENTORI", FntSection, Brushes.Black, x0, y + 8);
         }
 
+        // Method untuk melakukan operasi DrawFooter
         private static void DrawFooter(Graphics g, Rectangle page, bool isLast)
         {
             int y = page.Bottom - 30;

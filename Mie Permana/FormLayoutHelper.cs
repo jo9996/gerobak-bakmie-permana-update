@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>Helper layout konsisten untuk form MDI child yang di-maximize.</summary>
+    // Helper layout konsisten untuk form MDI child yang di-maximize.
     internal static class FormLayoutHelper
     {
         public const int Margin = 28;
@@ -11,6 +11,7 @@ namespace Mie_Permana
         public const int SubtitleTop = 88;
         public const int ContentTop = 120;
 
+        // Method untuk melakukan operasi AturJudul
         public static void AturJudul(Label lblJ, Label lblS)
         {
             lblJ.Location = new Point(Margin, HeaderTop);
@@ -19,6 +20,7 @@ namespace Mie_Permana
 
         public static int GetContentTop(Label lblS) => lblS.Bottom + 12;
 
+        // Method untuk melakukan operasi AreaKonten
         public static Rectangle AreaKonten(Form form, int top = ContentTop) =>
             new Rectangle(
                 Margin,
@@ -26,6 +28,7 @@ namespace Mie_Permana
                 Math.Max(200, form.ClientSize.Width - Margin * 2),
                 Math.Max(120, form.ClientSize.Height - top - Margin));
 
+        // Method untuk melakukan operasi LetakkanKanan
         public static void LetakkanKanan(Control ctrl, Form form, int lebar, int top, int tinggi)
         {
             ctrl.SetBounds(form.ClientSize.Width - Margin - lebar, top, lebar, tinggi);
@@ -41,6 +44,7 @@ namespace Mie_Permana
             kiri.SetBounds(Margin, top, lebarKiri, tinggi);
         }
 
+        // Menangani event untuk PaintBentukCard
         public static void PaintBentukCard(object? sender, PaintEventArgs e)
         {
             if (sender is Control ctrl)

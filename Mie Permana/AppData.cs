@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Mie_Permana
@@ -9,9 +9,19 @@ namespace Mie_Permana
 
     // Parent class 1: dasar untuk model tabel dengan Id integer.
     // Encapsulation diterapkan lewat backing field private dan validasi di property.
+    // Polymorphism: virtual method Deskripsi() & InfoSingkat() bisa di-override child class.
     public abstract class ModelDatabase
     {
         private int _id;
+
+        // Constructor default tanpa parameter
+        protected ModelDatabase() { }
+
+        // Constructor dengan parameter Id
+        protected ModelDatabase(int id)
+        {
+            Id = id;
+        }
 
         public int Id
         {
@@ -25,6 +35,25 @@ namespace Mie_Permana
 
         public abstract string NamaTampilan { get; }
 
+        // Virtual method — Polymorphism: child class meng-override untuk menampilkan info spesifik
+        public virtual string Deskripsi()
+        {
+            return $"[{Id}] {NamaTampilan}";
+        }
+
+        // Virtual method — info singkat satu baris untuk log/debug
+        public virtual string InfoSingkat()
+        {
+            return $"{GetType().Name} #{Id}: {NamaTampilan}";
+        }
+
+        // Override ToString dari System.Object — Polymorphism bawaan C#
+        public override string ToString()
+        {
+            return InfoSingkat();
+        }
+
+        // Validasi input string wajib isi agar tidak kosong/null
         protected static string WajibIsi(string nilai, string namaField)
         {
             if (string.IsNullOrWhiteSpace(nilai))
@@ -34,10 +63,21 @@ namespace Mie_Permana
     }
 
     // Parent class 2: dasar untuk model transaksi yang memakai Id string seperti TRX-001.
+    // Polymorphism: virtual method InfoSingkat() bisa di-override child class.
     public abstract class ModelTransaksi
     {
         private string _id = string.Empty;
         private string _status = "Berhasil";
+
+        // Constructor default tanpa parameter
+        protected ModelTransaksi() { }
+
+        // Constructor dengan parameter Id dan Status
+        protected ModelTransaksi(string id, string status = "Berhasil")
+        {
+            Id = id;
+            Status = status;
+        }
 
         public string Id
         {
@@ -55,6 +95,19 @@ namespace Mie_Permana
 
         public abstract decimal TotalNilai { get; }
 
+        // Virtual method — Polymorphism: child class override untuk info transaksi
+        public virtual string InfoSingkat()
+        {
+            return $"{Id} ({Status}) — {Waktu:dd/MM/yyyy HH:mm}";
+        }
+
+        // Override ToString dari System.Object — Polymorphism bawaan C#
+        public override string ToString()
+        {
+            return InfoSingkat();
+        }
+
+        // Validasi input string wajib isi agar tidak kosong/null untuk transaksi
         protected static string WajibIsi(string nilai, string namaField)
         {
             if (string.IsNullOrWhiteSpace(nilai))
@@ -70,6 +123,18 @@ namespace Mie_Permana
         private string _password = string.Empty;
         private string _namaLengkap = string.Empty;
         private string _role = "Kasir";
+
+        // Constructor default
+        public Pengguna() { }
+
+        // Constructor dengan parameter lengkap
+        public Pengguna(int id, string username, string namaLengkap, string role)
+            : base(id)
+        {
+            Username = username;
+            NamaLengkap = namaLengkap;
+            Role = role;
+        }
 
         public string Username
         {
@@ -96,12 +161,28 @@ namespace Mie_Permana
         }
 
         public override string NamaTampilan => NamaLengkap;
+
+        // Override Deskripsi — Polymorphism: tampilkan info spesifik Pengguna
+        public override string Deskripsi()
+        {
+            return $"User: {Username} — {NamaLengkap} [{Role}]";
+        }
     }
 
     // Child class dari ModelDatabase: kategori produk.
     public class Kategori : ModelDatabase
     {
         private string _namaKategori = string.Empty;
+
+        // Constructor default
+        public Kategori() { }
+
+        // Constructor dengan parameter
+        public Kategori(int id, string namaKategori)
+            : base(id)
+        {
+            NamaKategori = namaKategori;
+        }
 
         public string NamaKategori
         {
@@ -110,6 +191,12 @@ namespace Mie_Permana
         }
 
         public override string NamaTampilan => NamaKategori;
+
+        // Override Deskripsi — Polymorphism: tampilkan info spesifik Kategori
+        public override string Deskripsi()
+        {
+            return $"Kategori: {NamaKategori}";
+        }
     }
 
     // Child class dari ModelDatabase: data menu yang dijual.
@@ -119,6 +206,19 @@ namespace Mie_Permana
         private int _harga;
         private int _stok;
 
+        // Constructor default
+        public Produk() { }
+
+        // Constructor dengan parameter lengkap
+        public Produk(int id, string nama, int harga, int stok, string kategori = "")
+            : base(id)
+        {
+            NamaProduk = nama;
+            Harga = harga;
+            Stok = stok;
+            Kategori = kategori;
+        }
+
         public string NamaProduk
         {
             get => _namaProduk;
@@ -126,6 +226,7 @@ namespace Mie_Permana
         }
 
         public int KategoriId { get; set; }
+        public string Kategori { get; set; } = string.Empty;
 
         public int Harga
         {
@@ -149,6 +250,18 @@ namespace Mie_Permana
 
         public bool IsAktif { get; set; } = true;
         public override string NamaTampilan => NamaProduk;
+
+        // Override Deskripsi — Polymorphism: tampilkan info lengkap produk
+        public override string Deskripsi()
+        {
+            return $"Produk: {NamaProduk} — {AppData.FormatRupiah(Harga)} (Stok: {Stok})";
+        }
+
+        // Override InfoSingkat — Polymorphism: info singkat produk + stok
+        public override string InfoSingkat()
+        {
+            return $"{NamaProduk} [{Kategori}] Rp{Harga:N0} x{Stok}";
+        }
     }
 
     // Child class dari ModelTransaksi: header/induk dari setiap transaksi
@@ -159,7 +272,21 @@ namespace Mie_Permana
         private int _total;
         private int _bayar;
 
+        // Constructor default
+        public Transaksi() { }
+
+        // Constructor dengan parameter lengkap
+        public Transaksi(string id, string namaKasir, int total, int bayar, string status = "Berhasil")
+            : base(id, status)
+        {
+            NamaKasir = namaKasir;
+            Total = total;
+            Bayar = bayar;
+            Kembalian = bayar - total;
+        }
+
         public int PenggunaId { get; set; }  // FK ke Pengguna - siapa kasir yang input
+        public int JumlahItem { get; set; }
 
         public string NamaKasir
         {
@@ -189,6 +316,12 @@ namespace Mie_Permana
 
         public int Kembalian { get; set; }   // Kembalian = Bayar - Total
         public override decimal TotalNilai => Total;
+
+        // Override InfoSingkat — Polymorphism: info transaksi dengan total
+        public override string InfoSingkat()
+        {
+            return $"{Id} ({AppData.FormatRupiah(Total)}) — {Status}";
+        }
     }
 
     // Child class dari ModelDatabase: rincian item per transaksi
@@ -199,6 +332,19 @@ namespace Mie_Permana
         private string _namaProduk = string.Empty;
         private int _jumlah;
         private int _hargaSatuan;
+
+        // Constructor default
+        public DetailTransaksi() { }
+
+        // Constructor dengan parameter lengkap
+        public DetailTransaksi(string trxId, int produkId, string namaProduk, int jumlah, int hargaSatuan)
+        {
+            TransaksiId = trxId;
+            ProdukId = produkId;
+            NamaProduk = namaProduk;
+            Jumlah = jumlah;
+            HargaSatuan = hargaSatuan;
+        }
 
         public string TransaksiId
         {
@@ -236,6 +382,12 @@ namespace Mie_Permana
 
         public int Subtotal => Jumlah * HargaSatuan; // Dihitung otomatis, tidak disimpan terpisah di DB
         public override string NamaTampilan => NamaProduk;
+
+        // Override Deskripsi — Polymorphism: tampilkan info item detail
+        public override string Deskripsi()
+        {
+            return $"{NamaProduk} x{Jumlah} @ {AppData.FormatRupiah(HargaSatuan)} = {AppData.FormatRupiah(Subtotal)}";
+        }
     }
 
     // Child class dari ModelDatabase: konfigurasi toko (biasanya cuma 1 baris).
@@ -244,6 +396,17 @@ namespace Mie_Permana
         private string _namaToko = string.Empty;
         private string _alamatToko = string.Empty;
         private string _teleponToko = string.Empty;
+
+        // Constructor default
+        public Pengaturan() { }
+
+        // Constructor dengan parameter nama toko, alamat, dan telepon
+        public Pengaturan(string namaToko, string alamat, string telepon)
+        {
+            NamaToko = namaToko;
+            AlamatToko = alamat;
+            TeleponToko = telepon;
+        }
 
         public string NamaToko
         {
@@ -263,7 +426,16 @@ namespace Mie_Permana
             set => _teleponToko = value.Trim();
         }
 
+        public string NamaPrinter { get; set; } = string.Empty;
+        public string UkuranKertas { get; set; } = "80mm";
+
         public override string NamaTampilan => NamaToko;
+
+        // Override Deskripsi — Polymorphism: tampilkan info toko
+        public override string Deskripsi()
+        {
+            return $"Toko: {NamaToko}, {AlamatToko} (Telp: {TeleponToko})";
+        }
     }
 
     // Bukan tabel DB - objek sementara untuk isi keranjang belanja di form Kasir
@@ -275,6 +447,15 @@ namespace Mie_Permana
         public int Harga { get; set; }
         public int Jumlah { get; set; }
         public int Subtotal => Harga * Jumlah; // Computed property, tidak perlu di-set manual
+    }
+
+    // Bukan tabel DB - representasi data summary penjualan per kategori
+    public class KategoriPenjualan
+    {
+        public string Kategori { get; set; } = string.Empty;
+        public int JumlahTransaksi { get; set; }
+        public int TotalQty { get; set; }
+        public decimal TotalPenjualan { get; set; }
     }
 
     // ── STATIC CLASS: AppData ──────────────────────────────────────────────────
@@ -300,30 +481,29 @@ namespace Mie_Permana
         // Daftar kategori untuk tombol filter di form Kasir
         public static string[] ArrKategori = { "Semua", "Makanan", "Minuman", "Tambahan" };
 
-        // Format angka ke Rupiah - misal 15000 → "Rp 15.000"
-        // Dipakai di semua form untuk tampilkan harga, total, kembalian, dsb
+        // Format angka ke Rupiah - misal 15000 -> "Rp 15.000"
         public static string FormatRupiah(int nilai)
         {
-            return "Rp " + nilai.ToString("N0").Replace(",", "."); // N0 = pemisah ribuan, ganti koma → titik
+            return "Rp " + nilai.ToString("N0").Replace(",", "."); // N0 = pemisah ribuan, ganti koma -> titik
         }
 
-        // Overload untuk decimal (kalau ada perhitungan yang menghasilkan desimal)
+        // Format angka decimal ke Rupiah untuk perhitungan desimal
         public static string FormatRupiah(decimal nilai)
         {
             return "Rp " + nilai.ToString("N0").Replace(",", ".");
         }
 
-        // Printer — disimpan di tabel Pengaturan
+        // Printer - disimpan di tabel Pengaturan
         public static string NamaPrinter = string.Empty;
         public static string UkuranKertas = "80mm";
 
-        /// <summary>Muat pengaturan toko & printer dari database ke AppData.</summary>
+        // Muat pengaturan toko & printer dari database ke AppData
         public static void MuatPengaturanDariDatabase()
         {
             DatabaseHelper.MuatPengaturanKeAppData();
         }
 
-        /// <summary>Perbarui nilai toko di memori setelah simpan ke database.</summary>
+        // Perbarui nilai toko di memori setelah simpan ke database
         public static void SetPengaturanToko(string namaToko, string alamat, string telepon)
         {
             NamaToko = namaToko;
@@ -331,14 +511,14 @@ namespace Mie_Permana
             TeleponToko = telepon;
         }
 
-        /// <summary>Perbarui konfigurasi printer di memori setelah simpan ke database.</summary>
+        // Perbarui konfigurasi printer di memori setelah simpan ke database
         public static void SetPengaturanPrinter(string namaPrinter, string ukuranKertas)
         {
             NamaPrinter = namaPrinter;
             UkuranKertas = ukuranKertas;
         }
 
-        // Hapus semua data sesi - dipanggil saat user logout agar user berikutnya mulai bersih
+        // Hapus semua data sesi ketika pengguna logout
         public static void ResetSesi()
         {
             PenggunaId = 0;

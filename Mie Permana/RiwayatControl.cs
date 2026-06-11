@@ -14,8 +14,9 @@ namespace Mie_Permana
     public partial class RiwayatControl : Form
     {
         // Cache data transaksi yang sudah dimuat — dipakai ulang saat cetak & export
-        private DataTable _dtTransaksi = new DataTable();
+        private List<Transaksi> _dtTransaksi = new List<Transaksi>();
 
+        // Konstruktor untuk class RiwayatControl
         public RiwayatControl()
         {
             InitializeComponent();
@@ -28,8 +29,15 @@ namespace Mie_Permana
             MuatDataGrid();
         }
 
+        // Method untuk melakukan operasi AturLayout
         private void AturLayout()
         {
+            if (this.WindowState == FormWindowState.Minimized || 
+                (this.MdiParent != null && this.MdiParent.WindowState == FormWindowState.Minimized) ||
+                this.ClientSize.Width <= 100 || this.ClientSize.Height <= 100)
+            {
+                return;
+            }
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
             int filterTop = FormLayoutHelper.GetContentTop(lblS);
@@ -44,6 +52,7 @@ namespace Mie_Permana
             btnCetakStruk.SetBounds(FormLayoutHelper.Margin, actionTop, 130, btnH);
             btnBatalkan.SetBounds(FormLayoutHelper.Margin + 138, actionTop, 110, btnH);
             btnExport.SetBounds(FormLayoutHelper.Margin + 256, actionTop, 110, btnH);
+            btnExportTxt.SetBounds(FormLayoutHelper.Margin + 374, actionTop, 110, btnH);
 
             int urutW = 180;
             int statusW = 120;
@@ -62,6 +71,7 @@ namespace Mie_Permana
 
         private IWin32Window PemilikDialog() => MdiParent ?? FindForm() ?? this;
 
+        // Method untuk melakukan operasi MuatDataGrid
         private void MuatDataGrid()
         {
             try
@@ -75,11 +85,11 @@ namespace Mie_Permana
             }
         }
 
-        // LINQ: search, filter status, sort — render ke grid
+        // Method untuk melakukan operasi TampilkanKeGrid
         private void TampilkanKeGrid()
         {
             dgvRiwayat.Rows.Clear();
-            if (_dtTransaksi == null || _dtTransaksi.Rows.Count == 0)
+            if (_dtTransaksi == null || _dtTransaksi.Count == 0)
             {
                 lblS.Text = "Total 0 transaksi  |  Grand Total: Rp 0";
                 PerbaruiTombolAksi();
@@ -90,12 +100,12 @@ namespace Mie_Permana
             string filterStatus = cboFilterStatus.SelectedItem?.ToString() ?? "Semua";
             string urut = cboUrut.SelectedItem?.ToString() ?? "Waktu (Terbaru)";
 
-            IEnumerable<DataRow> query = _dtTransaksi.AsEnumerable()
+            var query = _dtTransaksi
                 .Where(row =>
                 {
-                    string id = (row["Id"]?.ToString() ?? "").ToLower();
-                    string kasir = (row["Kasir"]?.ToString() ?? "").ToLower();
-                    string status = row["Status"]?.ToString() ?? "";
+                    string id = row.Id.ToLower();
+                    string kasir = row.NamaKasir.ToLower();
+                    string status = row.Status;
                     bool cocokCari = string.IsNullOrEmpty(keyword) ||
                         id.Contains(keyword) || kasir.Contains(keyword);
                     bool cocokStatus = filterStatus == "Semua" ||
@@ -105,21 +115,21 @@ namespace Mie_Permana
 
             query = urut switch
             {
-                "Waktu (Terlama)" => query.OrderBy(r => Convert.ToDateTime(r["Waktu"])),
-                "Total (Terendah)" => query.OrderBy(r => Convert.ToDecimal(r["Total"])),
-                "Total (Tertinggi)" => query.OrderByDescending(r => Convert.ToDecimal(r["Total"])),
-                "Status (A-Z)" => query.OrderBy(r => r["Status"]?.ToString()),
-                _ => query.OrderByDescending(r => Convert.ToDateTime(r["Waktu"]))
+                "Waktu (Terlama)" => query.OrderBy(r => r.Waktu),
+                "Total (Terendah)" => query.OrderBy(r => r.Total),
+                "Total (Tertinggi)" => query.OrderByDescending(r => r.Total),
+                "Status (A-Z)" => query.OrderBy(r => r.Status),
+                _ => query.OrderByDescending(r => r.Waktu)
             };
 
             var hasil = query.ToList();
             foreach (var row in hasil)
             {
-                string id = row["Id"].ToString() ?? "";
-                DateTime waktu = Convert.ToDateTime(row["Waktu"]);
-                int jmlItem = Convert.ToInt32(row["JumlahItem"]);
-                decimal total = Convert.ToDecimal(row["Total"]);
-                string status = row["Status"].ToString() ?? "";
+                string id = row.Id;
+                DateTime waktu = row.Waktu;
+                int jmlItem = row.JumlahItem;
+                decimal total = row.Total;
+                string status = row.Status;
                 bool ok = status == "Berhasil";
 
                 int idx = dgvRiwayat.Rows.Add(
@@ -135,10 +145,10 @@ namespace Mie_Permana
             }
 
             decimal grandTotal = hasil
-                .Where(r => r["Status"].ToString() == "Berhasil")
-                .Sum(r => Convert.ToDecimal(r["Total"]));
+                .Where(r => r.Status == "Berhasil")
+                .Sum(r => (decimal)r.Total);
 
-            lblS.Text = $"Menampilkan {hasil.Count} dari {_dtTransaksi.Rows.Count} transaksi  |  " +
+            lblS.Text = $"Menampilkan {hasil.Count} dari {_dtTransaksi.Count} transaksi  |  " +
                         $"Grand Total: {AppData.FormatRupiah(grandTotal)}";
             PerbaruiTombolAksi();
         }
@@ -147,6 +157,7 @@ namespace Mie_Permana
         private void cboFilterStatus_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
         private void cboUrut_SelectedIndexChanged(object sender, EventArgs e) => TampilkanKeGrid();
 
+        // Method untuk melakukan operasi PerbaruiTombolAksi
         private void PerbaruiTombolAksi()
         {
             bool berhasil = false;
@@ -160,6 +171,7 @@ namespace Mie_Permana
             btnBatalkan.Enabled = berhasil;
         }
 
+        // Menangani event untuk tombol Batalkan_Click
         private void btnBatalkan_Click(object sender, EventArgs e)
         {
             string? trxId = AmbilIdTransaksiTerpilih();
@@ -256,6 +268,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi AmbilIdTransaksiTerpilih
         private string? AmbilIdTransaksiTerpilih()
         {
             if (dgvRiwayat.CurrentRow == null || dgvRiwayat.CurrentRow.IsNewRow)
@@ -263,6 +276,7 @@ namespace Mie_Permana
             return dgvRiwayat.CurrentRow.Cells["colId"].Value?.ToString();
         }
 
+        // Method untuk melakukan operasi AmbilStatusTransaksiTerpilih
         private string? AmbilStatusTransaksiTerpilih()
         {
             if (dgvRiwayat.CurrentRow == null || dgvRiwayat.CurrentRow.IsNewRow)
@@ -282,8 +296,8 @@ namespace Mie_Permana
                 DateTime start = dlg.Mulai.Date;
                 DateTime end = dlg.Selesai.Date.AddDays(1).AddTicks(-1);
 
-                DataTable dtLaporan = DatabaseHelper.AmbilPenjualanPerKategori(start, end);
-                if (dtLaporan.Rows.Count == 0)
+                List<KategoriPenjualan> dtLaporan = DatabaseHelper.AmbilPenjualanPerKategori(start, end);
+                if (dtLaporan.Count == 0)
                 {
                     MessageBox.Show("Tidak ada penjualan pada periode tersebut.",
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -322,34 +336,25 @@ namespace Mie_Permana
                 DateTime end = dlg.Selesai.Date.AddDays(1).AddTicks(-1);
                 string status = dlg.Status;
 
-                DataTable dtLaporanFull = DatabaseHelper.AmbilSemuaTransaksiLengkap();
-                if (dtLaporanFull.Rows.Count == 0)
+                List<Transaksi> dtLaporanFull = DatabaseHelper.AmbilSemuaTransaksiLengkap();
+                if (dtLaporanFull.Count == 0)
                 {
                     MessageBox.Show("Tidak ada data transaksi di database.",
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
-                var rowsFiltered = dtLaporanFull.AsEnumerable().Where(r =>
+                var rowsFiltered = dtLaporanFull.Where(r =>
                 {
-                    DateTime waktu;
-                    try { waktu = Convert.ToDateTime(r["Waktu"]); }
-                    catch { return false; }
-
-                    if (waktu < start || waktu > end) return false;
+                    if (r.Waktu < start || r.Waktu > end) return false;
 
                     if (status.Equals("Semua", StringComparison.OrdinalIgnoreCase))
                         return true;
 
-                    string st = r["Status"]?.ToString() ?? "";
-                    return st.Equals(status, StringComparison.OrdinalIgnoreCase);
-                });
+                    return r.Status.Equals(status, StringComparison.OrdinalIgnoreCase);
+                }).ToList();
 
-                DataTable dtLaporan = dtLaporanFull.Clone();
-                foreach (var r in rowsFiltered)
-                    dtLaporan.ImportRow(r);
-
-                if (dtLaporan.Rows.Count == 0)
+                if (rowsFiltered.Count == 0)
                 {
                     MessageBox.Show("Tidak ada transaksi sesuai filter yang dipilih.",
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -360,7 +365,7 @@ namespace Mie_Permana
                     $"Periode: {start:dd/MM/yyyy} - {dlg.Selesai:dd/MM/yyyy} | Status: {status}";
 
                 CrystalReportService.CetakLaporanRiwayat(
-                    dtLaporan, namaToko, alamatToko, teleponToko, periodeText, PemilikDialog());
+                    rowsFiltered, namaToko, alamatToko, teleponToko, periodeText, PemilikDialog());
             }
             catch (Exception ex)
             {
@@ -391,8 +396,8 @@ namespace Mie_Permana
 
             try
             {
-                DataTable dtFull = DatabaseHelper.AmbilSemuaTransaksiLengkap();
-                if (dtFull.Rows.Count == 0)
+                List<Transaksi> dtFull = DatabaseHelper.AmbilSemuaTransaksiLengkap();
+                if (dtFull.Count == 0)
                 {
                     MessageBox.Show("Tidak ada data transaksi di database.",
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -439,6 +444,76 @@ namespace Mie_Permana
             }
         }
 
+        private void btnExportTxt_Click(object sender, EventArgs e)
+        {
+            if (dgvRiwayat.Rows.Count == 0)
+            {
+                MessageBox.Show("Tidak ada data untuk diekspor.",
+                    "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using SaveFileDialog dlg = new SaveFileDialog
+            {
+                Title      = "Export Laporan TXT",
+                Filter     = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
+                FileName   = $"Laporan_Transaksi_{DateTime.Now:yyyyMMdd_HHmm}.txt",
+                DefaultExt = "txt"
+            };
+
+            if (dlg.ShowDialog(PemilikDialog()) != DialogResult.OK) return;
+
+            try
+            {
+                List<Transaksi> dtFull = DatabaseHelper.AmbilSemuaTransaksiLengkap();
+                if (dtFull.Count == 0)
+                {
+                    MessageBox.Show("Tidak ada data transaksi di database.",
+                        "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                AmbilInfoToko(out string namaToko, out string alamatToko, out string teleponToko);
+                string dicetakOleh = string.IsNullOrEmpty(AppData.NamaPengguna)
+                    ? "Sistem" : AppData.NamaPengguna;
+
+                FileStreamHelper.TulisTxtLaporanTransaksi(
+                    dlg.FileName,
+                    dtFull,
+                    judulLaporan: "LAPORAN RIWAYAT TRANSAKSI",
+                    namaToko,
+                    alamatToko,
+                    teleponToko,
+                    dicetakOleh);
+
+                string pesan = $"Export TXT berhasil:\n{dlg.FileName}";
+
+                try
+                {
+                    byte[] isiFile = FileStreamHelper.BacaFileKeByteArray(dlg.FileName);
+                    int arsipId = DatabaseHelper.SimpanArsipLaporan(
+                        Path.GetFileName(dlg.FileName),
+                        "text/plain",
+                        AppData.PenggunaId > 0 ? AppData.PenggunaId : 1,
+                        isiFile);
+                    pesan += $"\n\nArsip database (LaporanArsip Id={arsipId}).";
+                }
+                catch
+                {
+                    pesan += "\n\n(Catatan: arsip database dilewati — tabel LaporanArsip belum ada.)";
+                }
+
+                MessageBox.Show(pesan, "Export Berhasil",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal export TXT:\n" + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Method untuk melakukan operasi AmbilInfoToko
         private static void AmbilInfoToko(out string nama, out string alamat, out string telepon)
         {
             nama    = AppData.NamaToko;
@@ -447,11 +522,11 @@ namespace Mie_Permana
 
             try
             {
-                DataRow? pref = DatabaseHelper.AmbilPengaturan();
+                Pengaturan? pref = DatabaseHelper.AmbilPengaturan();
                 if (pref == null) return;
-                nama    = pref["NamaToko"]?.ToString()  ?? nama;
-                alamat  = pref["Alamat"]?.ToString()    ?? alamat;
-                telepon = pref["Telepon"]?.ToString()   ?? telepon;
+                nama    = pref.NamaToko;
+                alamat  = pref.AlamatToko;
+                telepon = pref.TeleponToko;
             }
             catch { /* pakai AppData */ }
         }

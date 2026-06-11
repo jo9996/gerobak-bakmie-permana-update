@@ -1,15 +1,12 @@
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Satu pintu untuk semua Crystal Report: struk & laporan.
-    /// </summary>
+    // Satu pintu untuk semua Crystal Report: struk & laporan.
     public static class CrystalReportService
     {
-        /// <summary>
-        /// Preview + cetak struk setelah pembayaran kasir.
-        /// </summary>
+        // Preview + cetak struk setelah pembayaran kasir.
         public static void CetakStruk(string transaksiId, int bayar, int kembalian, IWin32Window? owner = null)
         {
             ValidasiBisaCetakStruk(transaksiId);
@@ -17,9 +14,7 @@ namespace Mie_Permana
             struk.TampilkanCrystalReport(owner);
         }
 
-        /// <summary>
-        /// Cetak ulang struk dari riwayat (tanpa info bayar/kembalian).
-        /// </summary>
+        // Cetak ulang struk dari riwayat (tanpa info bayar/kembalian).
         public static void CetakStrukUlang(string transaksiId, IWin32Window? owner = null)
         {
             ValidasiBisaCetakStruk(transaksiId);
@@ -27,17 +22,16 @@ namespace Mie_Permana
             struk.TampilkanCrystalReport(owner);
         }
 
+        // Melakukan validasi kelayakan cetak struk berdasarkan status transaksi di database
         private static void ValidasiBisaCetakStruk(string transaksiId)
         {
             if (!DatabaseHelper.BisaCetakStruk(transaksiId, out string pesan))
                 throw new InvalidOperationException(pesan);
         }
 
-        /// <summary>
-        /// Laporan riwayat transaksi (tabel lengkap).
-        /// </summary>
+        // Laporan riwayat transaksi (tabel lengkap).
         public static void CetakLaporanRiwayat(
-            System.Data.DataTable dt,
+            List<Transaksi> dt,
             string namaToko,
             string alamatToko,
             string teleponToko,
@@ -47,11 +41,9 @@ namespace Mie_Permana
             laporan.TampilkanCrystalReport(owner);
         }
 
-        /// <summary>
-        /// Cetak laporan riwayat dengan teks parameter (ditampilkan di header laporan).
-        /// </summary>
+        // Cetak laporan riwayat dengan teks parameter (ditampilkan di header laporan).
         public static void CetakLaporanRiwayat(
-            System.Data.DataTable dt,
+            List<Transaksi> dt,
             string namaToko,
             string alamatToko,
             string teleponToko,
@@ -62,9 +54,9 @@ namespace Mie_Permana
             laporan.TampilkanCrystalReport(owner);
         }
 
-        /// <summary>Laporan inventori stok produk dengan filter kategori.</summary>
+        // Laporan inventori stok produk dengan filter kategori.
         public static void CetakLaporanInventori(
-            System.Data.DataTable dt,
+            List<Produk> dt,
             string namaToko,
             string alamatToko,
             string teleponToko,
@@ -75,9 +67,9 @@ namespace Mie_Permana
             laporan.TampilkanCrystalReport(owner);
         }
 
-        /// <summary>Laporan penjualan per kategori dengan filter tanggal.</summary>
+        // Laporan penjualan per kategori dengan filter tanggal.
         public static void CetakLaporanPenjualanKategori(
-            System.Data.DataTable dt,
+            List<KategoriPenjualan> dt,
             string namaToko,
             string alamatToko,
             string teleponToko,

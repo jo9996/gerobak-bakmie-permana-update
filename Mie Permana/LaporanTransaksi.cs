@@ -7,21 +7,19 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    // ══════════════════════════════════════════════════════════════════════════
-    //  LaporanTransaksi — Crystal Report-style Print Preview
-    //  Menggunakan PrintDocument + PrintPreviewDialog (built-in .NET, no extra NuGet)
-    //  Fitur:
-    //    • Header toko (nama, alamat, telp)
-    //    • Judul laporan + tanggal cetak
-    //    • Tabel transaksi (ID, Waktu, Kasir, Item, Total, Status)
-    //    • Summary: total transaksi & grand total
-    //    • Footer halaman
-    //    • Multi-page support (pagination otomatis)
-    // ══════════════════════════════════════════════════════════════════════════
+    // ── LaporanTransaksi — Crystal Report-style Print Preview ──
+    // Menggunakan PrintDocument + PrintPreviewDialog (built-in .NET, no extra NuGet)
+    // Fitur:
+    //   • Header toko (nama, alamat, telp)
+    //   • Judul laporan + tanggal cetak
+    //   • Tabel transaksi (ID, Waktu, Kasir, Item, Total, Status)
+    //   • Summary: total transaksi & grand total
+    //   • Footer halaman
+    //   • Multi-page support (pagination otomatis)
     public class LaporanTransaksi
     {
         // ── Data ──────────────────────────────────────────────────────────────
-        private readonly DataTable _dt;
+        private readonly List<Transaksi> _dt;
         private readonly string _namaToko;
         private readonly string _alamatToko;
         private readonly string _teleponToko;
@@ -60,7 +58,7 @@ namespace Mie_Permana
         private static readonly Color ColorDanger   = Color.FromArgb(220, 38, 38);
 
         // ── Constructor ───────────────────────────────────────────────────────
-        public LaporanTransaksi(DataTable dt,
+        public LaporanTransaksi(List<Transaksi> dt,
             string namaToko   = "Gerobak Mie Permana",
             string alamatToko = "Jl. Raya Mie No. 123",
             string teleponToko= "0812-3456-7890",
@@ -89,9 +87,10 @@ namespace Mie_Permana
                 frm.ShowDialog();
         }
 
-        /// <summary>Alias — sama dengan TampilkanCrystalReport.</summary>
+        // Alias — sama dengan TampilkanCrystalReport.
         public void TampilkanPreview(IWin32Window? owner = null) => TampilkanCrystalReport(owner);
 
+        // Method untuk melakukan operasi BuatPrintDocument
         private PrintDocument BuatPrintDocument()
         {
             var doc = new PrintDocument();
@@ -122,9 +121,7 @@ namespace Mie_Permana
             }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        //  CORE RENDERING — dipanggil per-halaman oleh PrintDocument
-        // ══════════════════════════════════════════════════════════════════════
+        // ── CORE RENDERING — dipanggil per-halaman oleh PrintDocument ──
         private void OnPrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g    = e.Graphics!;
@@ -166,7 +163,7 @@ namespace Mie_Permana
                 using var brGray = new SolidBrush(Color.FromArgb(130, 130, 130));
                 g.DrawString("Dicetak pada: " + _tanggalCetak.ToString("dddd, dd MMMM yyyy HH:mm"),
                     FntSubTitle, brGray, x0, y);
-                g.DrawString("Total " + _dt.Rows.Count + " transaksi",
+                g.DrawString("Total " + _dt.Count + " transaksi",
                     FntSubTitle, brGray, x0 + pageWidth - 140, y);
                 y += 22;
 
@@ -202,9 +199,9 @@ namespace Mie_Permana
             int maxY    = page.Bottom - MarginBottom - 60; // sisakan ruang footer + summary
             int rowsDrw = 0;
 
-            while (_rowIndex < _dt.Rows.Count && (y + rowH) < maxY)
+            while (_rowIndex < _dt.Count && (y + rowH) < maxY)
             {
-                DataRow row   = _dt.Rows[_rowIndex];
+                Transaksi row   = _dt[_rowIndex];
                 bool isAlt    = (_rowIndex % 2 == 1);
                 DrawTableRow(g, x0, y, pageWidth, row, isAlt, rowH);
                 y        += rowH;
@@ -218,7 +215,7 @@ namespace Mie_Permana
             y += 12;
 
             // ── 5. SUMMARY (hanya halaman terakhir) ──────────────────────────
-            bool isLastPage = (_rowIndex >= _dt.Rows.Count);
+            bool isLastPage = (_rowIndex >= _dt.Count);
             if (isLastPage)
             {
                 DrawSummary(g, x0, y, pageWidth);
@@ -253,7 +250,7 @@ namespace Mie_Permana
 
         // ── Helper: gambar satu baris data ────────────────────────────────────
         private void DrawTableRow(Graphics g, int x0, int y, int pageWidth,
-                                  DataRow row, bool alt, int rowH)
+                                  Transaksi row, bool alt, int rowH)
         {
             // Latar belakang zebra
             if (alt)
@@ -262,16 +259,12 @@ namespace Mie_Permana
                 g.FillRectangle(altBrush, x0, y, pageWidth, rowH);
             }
 
-            string id      = row["Id"]?.ToString()       ?? "";
-            string waktu   = "";
-            if (row["Waktu"] != DBNull.Value)
-                waktu = Convert.ToDateTime(row["Waktu"]).ToString("dd/MM/yy HH:mm");
-            string kasir   = row["Kasir"]?.ToString()    ?? "";
-            string jml     = row["JumlahItem"]?.ToString() ?? "";
-            string total   = "";
-            if (row["Total"] != DBNull.Value)
-                total = AppData.FormatRupiah(Convert.ToDecimal(row["Total"]));
-            string status  = row["Status"]?.ToString()   ?? "";
+            string id      = row.Id;
+            string waktu   = row.Waktu.ToString("dd/MM/yy HH:mm");
+            string kasir   = row.NamaKasir;
+            string jml     = row.JumlahItem.ToString();
+            string total   = AppData.FormatRupiah(row.Total);
+            string status  = row.Status;
 
             string[] vals = { id, waktu, kasir, jml, total, status };
             int cx = x0 + 4;
@@ -322,14 +315,13 @@ namespace Mie_Permana
             int     countBerhasil  = 0;
             int     countBatal     = 0;
 
-            foreach (DataRow row in _dt.Rows)
+            foreach (var row in _dt)
             {
-                string status = row["Status"]?.ToString() ?? "";
+                string status = row.Status;
                 if (status == "Berhasil")
                 {
                     countBerhasil++;
-                    if (row["Total"] != DBNull.Value)
-                        grandTotal += Convert.ToDecimal(row["Total"]);
+                    grandTotal += row.Total;
                 }
                 else
                 {
@@ -357,13 +349,14 @@ namespace Mie_Permana
             // Baris 2: grand total
             string grandStr = "Grand Total: " + AppData.FormatRupiah(grandTotal);
             g.DrawString(grandStr, FntBodyBold, brGrand,
+                // Method untuk melakukan operasi RectangleF
                 new RectangleF(boxX + 10, boxY + 28, boxW - 20, 18),
                 new StringFormat { Alignment = StringAlignment.Near });
 
             // Label "RINGKASAN" di kiri bawah
             using var brSectionLabel = new SolidBrush(Color.FromArgb(26, 26, 26));
             g.DrawString("RINGKASAN LAPORAN", FntSection, brSectionLabel, x0, boxY + 8);
-            g.DrawString($"Total {_dt.Rows.Count} transaksi tercatat", FntBody, brLabel, x0, boxY + 28);
+            g.DrawString($"Total {_dt.Count} transaksi tercatat", FntBody, brLabel, x0, boxY + 28);
         }
 
         // ── Helper: footer tiap halaman ───────────────────────────────────────

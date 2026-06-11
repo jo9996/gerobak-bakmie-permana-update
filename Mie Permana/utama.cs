@@ -1,4 +1,5 @@
 using System;
+using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace Mie_Permana
     // Form Dashboard - logic saja, semua UI ada di utama.Designer.cs
     public partial class utama : Form
     {
+        // Konstruktor untuk class utama
         public utama()
         {
             InitializeComponent();
@@ -22,8 +24,15 @@ namespace Mie_Permana
             MuatStatistik();
         }
 
+        // Method untuk melakukan operasi AturLayout
         private void AturLayout()
         {
+            if (this.WindowState == FormWindowState.Minimized || 
+                (this.MdiParent != null && this.MdiParent.WindowState == FormWindowState.Minimized) ||
+                this.ClientSize.Width <= 100 || this.ClientSize.Height <= 100)
+            {
+                return;
+            }
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
             int top = FormLayoutHelper.GetContentTop(lblS) + 10;
@@ -47,14 +56,23 @@ namespace Mie_Permana
             pnlListTrx.Size = new Size(Math.Max(200, pnlTrxWrapper.Width - 16), Math.Max(150, panelH - 54));
         }
 
-        // Query database dan update 3 label KPI + list transaksi
+        // Query database via DataSet dan update 3 label KPI + list transaksi
+        // Menggunakan DataSet berisi 2 DataTable: Ringkasan + StokMenipis
         private void MuatStatistik()
         {
             try
             {
-                lblTotalPenjualan.Text = AppData.FormatRupiah(DatabaseHelper.HitungTotalPenjualan());
-                lblTotalPesanan.Text = DatabaseHelper.HitungJumlahTransaksi().ToString();
-                lblStokMenipis.Text = DatabaseHelper.HitungStokMenipis() + " Item";
+                // Ambil DataSet yang berisi Ringkasan (Table[0]) dan StokMenipis (Table[1])
+                DataSet ds = DatabaseHelper.AmbilDataSetDashboard();
+
+                // Baca DataTable "Ringkasan" dari DataSet
+                DataTable dtRingkasan = ds.Tables["Ringkasan"]!;
+                DataRow baris = dtRingkasan.Rows[0];
+
+                lblTotalPenjualan.Text = AppData.FormatRupiah(Convert.ToDecimal(baris["TotalPenjualan"]));
+                lblTotalPesanan.Text = Convert.ToInt32(baris["JumlahTransaksi"]).ToString();
+                lblStokMenipis.Text = Convert.ToInt32(baris["StokMenipis"]) + " Item";
+
                 MuatTransaksiTerakhir();
             }
             catch (Exception ex)
@@ -70,15 +88,15 @@ namespace Mie_Permana
             pnlListTrx.Controls.Clear();
             var dt = DatabaseHelper.AmbilSemuaTransaksi();
             int y = 4;
-            int batas = Math.Min(5, dt.Rows.Count);
+            int batas = Math.Min(5, dt.Count);
 
             for (int i = 0; i < batas; i++)
             {
-                var row = dt.Rows[i];
-                string id = row["Id"].ToString() ?? "";
-                DateTime waktu = Convert.ToDateTime(row["Waktu"]);
-                decimal total = Convert.ToDecimal(row["Total"]);
-                bool berhasil = (row["Status"].ToString() ?? "") == "Berhasil";
+                var row = dt[i];
+                string id = row.Id;
+                DateTime waktu = row.Waktu;
+                decimal total = row.Total;
+                bool berhasil = row.Status == "Berhasil";
 
                 pnlListTrx.Controls.Add(new Label
                 {
@@ -150,6 +168,7 @@ namespace Mie_Permana
                 // Label hari di bawah bar
                 using (var bt = new SolidBrush(Color.FromArgb(136, 136, 136)))
                     g.DrawString(AppData.ArrLabelHari[i], new Font("Segoe UI", 8F), bt,
+                        // Method untuk melakukan operasi RectangleF
                         new RectangleF(x - 2, bawah + 6, bw + 4, 16),
                         new StringFormat { Alignment = StringAlignment.Center });
 
@@ -157,7 +176,9 @@ namespace Mie_Permana
                 if (AppData.ArrDataChart[i] > 0)
                     using (var bv = new SolidBrush(Color.FromArgb(232, 71, 10)))
                         g.DrawString((AppData.ArrDataChart[i] / 1000) + "k",
+                            // Method untuk melakukan operasi Font
                             new Font("Segoe UI", 7.5F, FontStyle.Bold), bv,
+                            // Method untuk melakukan operasi RectangleF
                             new RectangleF(x - 2, y - 18, bw + 4, 16),
                             new StringFormat { Alignment = StringAlignment.Center });
             }

@@ -4,13 +4,12 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Crystal Report preview window — menampilkan laporan transaksi siap cetak.
-    /// </summary>
+    // Crystal Report preview window - menampilkan laporan transaksi siap cetak.
     public class FrmCrystalReportPreview : Form
     {
         private readonly PrintDocument _document;
 
+        // Inisialisasi window pratinjau laporan
         public FrmCrystalReportPreview(PrintDocument document, string namaToko,
             string judulWindow = "Crystal Report — Laporan Riwayat Transaksi")
         {
@@ -41,6 +40,7 @@ namespace Mie_Permana
             Controls.Add(toolStrip);
         }
 
+        // Membuka dialog print Windows untuk melakukan cetak fisik kertas
         private void CetakKePrinter()
         {
             using PrintDialog dlg = new PrintDialog { Document = _document, UseEXDialog = true };
@@ -48,6 +48,7 @@ namespace Mie_Permana
                 _document.Print();
         }
 
+        // Membersihkan resource PrintDocument saat form ditutup
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             _document.Dispose();

@@ -24,6 +24,7 @@ namespace Mie_Permana
         private string _simpanUkuranKertas = "80mm";
         private bool _dataAwalSelesai;
 
+        // Konstruktor untuk class PengaturanControl
         public PengaturanControl()
         {
             InitializeComponent();
@@ -35,11 +36,18 @@ namespace Mie_Permana
             _dataAwalSelesai = true;
         }
 
+        // Method untuk melakukan operasi AturLayout
         private void AturLayout()
         {
+            if (this.WindowState == FormWindowState.Minimized || 
+                (this.MdiParent != null && this.MdiParent.WindowState == FormWindowState.Minimized) ||
+                this.ClientSize.Width <= 100 || this.ClientSize.Height <= 100)
+            {
+                return;
+            }
             FormLayoutHelper.AturJudul(lblJ, lblS);
 
-            int tabW = Math.Min(346, ClientSize.Width - FormLayoutHelper.Margin * 2);
+            int tabW = Math.Min(460, ClientSize.Width - FormLayoutHelper.Margin * 2);
             int tabTop = lblS.Bottom + 50;
             pnlTab.SetBounds(FormLayoutHelper.Margin, tabTop, tabW, 44);
 
@@ -47,7 +55,7 @@ namespace Mie_Permana
             int grpH = Math.Max(280, ClientSize.Height - grpTop - FormLayoutHelper.Margin);
             int grpW = Math.Max(400, ClientSize.Width - FormLayoutHelper.Margin * 2);
 
-            foreach (var grp in new[] { grpUmum, grpAkun, grpPrinter })
+            foreach (var grp in new[] { grpUmum, grpAkun, grpPrinter, grpFile })
                 grp.SetBounds(FormLayoutHelper.Margin, grpTop, grpW, grpH);
 
             int fieldW = Math.Max(300, grpW - 40);
@@ -58,6 +66,11 @@ namespace Mie_Permana
             txtPassBaru.Width = fieldW;
             txtNamaPrinter.Width = fieldW;
             cboKertas.Width = fieldW;
+
+            int subFieldW = Math.Max(180, (grpW - 60) / 2);
+            txtReadContent.Width = subFieldW;
+            txtWriteContent.SetBounds(18 + subFieldW + 20, 80, subFieldW, 150);
+            btnWriteTxt.Location = new Point(18 + subFieldW + 20, 240);
         }
 
         // Load data pengaturan dari DB ke textbox, sebagai nilai awal sebelum user edit
@@ -68,20 +81,15 @@ namespace Mie_Permana
                 var row = DatabaseHelper.AmbilPengaturan(); // Ambil baris dari tabel Pengaturan (Id = 1)
                 if (row != null)
                 {
-                    txtNamaToko.Text = row["NamaToko"].ToString() ?? "";
-                    txtAlamat.Text = row["Alamat"].ToString() ?? "";
-                    txtTelepon.Text = row["Telepon"].ToString() ?? "";
-
-                    if (row.Table.Columns.Contains("NamaPrinter"))
-                        txtNamaPrinter.Text = row["NamaPrinter"]?.ToString() ?? "";
-                    if (row.Table.Columns.Contains("UkuranKertas"))
-                    {
-                        string kertas = row["UkuranKertas"]?.ToString() ?? "80mm";
-                        if (cboKertas.Items.Contains(kertas))
-                            cboKertas.SelectedItem = kertas;
-                        else
-                            cboKertas.Text = kertas;
-                    }
+                    txtNamaToko.Text = row.NamaToko;
+                    txtAlamat.Text = row.AlamatToko;
+                    txtTelepon.Text = row.TeleponToko;
+                    txtNamaPrinter.Text = row.NamaPrinter;
+                    string kertas = row.UkuranKertas;
+                    if (cboKertas.Items.Contains(kertas))
+                        cboKertas.SelectedItem = kertas;
+                    else
+                        cboKertas.Text = kertas;
 
                     SimpanSnapshotNilaiDb();
                 }
@@ -101,6 +109,7 @@ namespace Mie_Permana
             SimpanSnapshotNilaiDb(); // Snapshot wajib di-set agar auto-save tidak menganggap semua field "berubah"
         }
 
+        // Method untuk melakukan operasi SimpanSnapshotNilaiDb
         private void SimpanSnapshotNilaiDb()
         {
             _simpanNamaToko = txtNamaToko.Text.Trim();
@@ -112,6 +121,7 @@ namespace Mie_Permana
                 _simpanUkuranKertas = "80mm";
         }
 
+        // Method untuk melakukan operasi TabUmumBerubah
         private bool TabUmumBerubah()
         {
             return txtNamaToko.Text.Trim() != _simpanNamaToko
@@ -119,6 +129,7 @@ namespace Mie_Permana
                 || txtTelepon.Text.Trim() != _simpanTelepon;
         }
 
+        // Method untuk melakukan operasi TabPrinterBerubah
         private bool TabPrinterBerubah()
         {
             string kertas = cboKertas.SelectedItem?.ToString() ?? cboKertas.Text.Trim();
@@ -127,6 +138,7 @@ namespace Mie_Permana
                 || kertas != _simpanUkuranKertas;
         }
 
+        // Method untuk melakukan operasi SimpanTabUmumKeDb
         private bool SimpanTabUmumKeDb(bool tampilkanSukses, bool wajibBerhasil = false)
         {
             if (string.IsNullOrWhiteSpace(txtNamaToko.Text))
@@ -162,6 +174,7 @@ namespace Mie_Permana
             return true;
         }
 
+        // Method untuk melakukan operasi SimpanTabPrinterKeDb
         private bool SimpanTabPrinterKeDb(bool tampilkanSukses, bool wajibBerhasil = false)
         {
             string kertas = cboKertas.SelectedItem?.ToString() ?? cboKertas.Text.Trim();
@@ -186,7 +199,7 @@ namespace Mie_Permana
             return true;
         }
 
-        /// <summary>Simpan perubahan tab Umum/Printer ke DB jika ada perubahan (dipanggil saat tutup/keluar app).</summary>
+        // Simpan perubahan tab Umum/Printer ke DB jika ada perubahan (dipanggil saat tutup/keluar app).
         public void SimpanPerubahanBelumDisimpan()
         {
             if (!_dataAwalSelesai) return;
@@ -196,6 +209,7 @@ namespace Mie_Permana
                 SimpanTabPrinterKeDb(tampilkanSukses: false);
         }
 
+        // Menangani event untuk PengaturanControl_FormClosing
         private void PengaturanControl_FormClosing(object? sender, FormClosingEventArgs e)
         {
             if (!_dataAwalSelesai) return;
@@ -243,12 +257,14 @@ namespace Mie_Permana
         private void btnTabUmum_Click(object sender, EventArgs e) => PindahTab(0);
         private void btnTabAkun_Click(object sender, EventArgs e) => PindahTab(1);
         private void btnTabPrinter_Click(object sender, EventArgs e) => PindahTab(2);
+        private void btnTabFile_Click(object sender, EventArgs e) => PindahTab(3);
 
+        // Method untuk melakukan operasi PindahTab
         private void PindahTab(int indeks)
         {
             _tabAktif = indeks;
-            Button[] arrBtn = { btnTabUmum, btnTabAkun, btnTabPrinter };
-            GroupBox[] arrPanel = { grpUmum, grpAkun, grpPrinter };
+            Button[] arrBtn = { btnTabUmum, btnTabAkun, btnTabPrinter, btnTabFile };
+            GroupBox[] arrPanel = { grpUmum, grpAkun, grpPrinter, grpFile };
 
             for (int i = 0; i < arrBtn.Length; i++)
             {
@@ -317,6 +333,37 @@ namespace Mie_Permana
             catch (Exception ex)
             {
                 MessageBox.Show("Error simpan printer:\n" + ex.Message, "Error");
+            }
+        }
+
+        // Menangani event untuk tombol ReadTxt_Click
+        private void btnReadTxt_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FileStreamHelper.PastikanReadTxtContoh();
+                string konten = FileStreamHelper.BacaReadTxt();
+                txtReadContent.Text = konten;
+                MessageBox.Show("Berhasil membaca dari read.txt!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal membaca berkas:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Menangani event untuk tombol WriteTxt_Click
+        private void btnWriteTxt_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string konten = txtWriteContent.Text;
+                FileStreamHelper.TulisWriteTxt(konten);
+                MessageBox.Show("Berhasil menulis ke write.txt!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal menulis berkas:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

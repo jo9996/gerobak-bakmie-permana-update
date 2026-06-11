@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -13,6 +13,7 @@ namespace Mie_Permana
     // Form Login - pintu masuk aplikasi, validasi username & password ke database
     public partial class Login : Form
     {
+        // Konstruktor untuk class Login
         public Login()
         {
             InitializeComponent();
@@ -20,8 +21,14 @@ namespace Mie_Permana
             Load += (_, _) => AturLayout();
         }
 
+        // Method untuk melakukan operasi AturLayout
         private void AturLayout()
         {
+            if (this.WindowState == FormWindowState.Minimized || 
+                this.ClientSize.Width <= 100 || this.ClientSize.Height <= 100)
+            {
+                return;
+            }
             pnlCard.Left = Math.Max(12, (ClientSize.Width - pnlCard.Width) / 2);
             pnlCard.Top = Math.Max(12, (ClientSize.Height - pnlCard.Height) / 2);
         }
@@ -87,14 +94,14 @@ namespace Mie_Permana
             try
             {
                 // Cek username & password ke tabel Pengguna di database
-                var row = DatabaseHelper.CekLogin(user, pass);
+                var userObj = DatabaseHelper.CekLogin(user, pass);
 
-                if (row != null)
+                if (userObj != null)
                 {
                     // Login berhasil - simpan data sesi ke AppData agar bisa diakses form lain
-                    AppData.PenggunaId = Convert.ToInt32(row["Id"]);
-                    AppData.NamaPengguna = row["NamaLengkap"].ToString() ?? user;
-                    AppData.RolePengguna = row["Role"].ToString() ?? "Kasir";
+                    AppData.PenggunaId = userObj.Id;
+                    AppData.NamaPengguna = userObj.NamaLengkap;
+                    AppData.RolePengguna = userObj.Role;
                     DatabaseHelper.PastikanSkemaAplikasi();
                     AppData.MuatPengaturanDariDatabase();
 

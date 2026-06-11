@@ -18,6 +18,7 @@ namespace Mie_Permana
         public DateTime Selesai => dtpSelesai.Value.Date;
         public string Status => cboStatus.SelectedItem?.ToString() ?? "Semua";
 
+        // Inisialisasi dialog parameter filter periode & status untuk laporan transaksi
         public CetakLaporanParameterDialog()
         {
             Text = "Parameter Laporan";

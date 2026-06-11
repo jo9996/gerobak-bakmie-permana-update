@@ -6,12 +6,12 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Crystal Report — struk/nota pembayaran (format thermal 80mm).
-    /// </summary>
+    // Deskripsi:
+    // Crystal Report — struk/nota pembayaran (format thermal 80mm).
+    
     public class StrukPembayaran
     {
-        private readonly DataTable _items;
+        private readonly List<DetailTransaksi> _items;
         private readonly string _trxId;
         private readonly DateTime _waktu;
         private readonly string _kasir;
@@ -34,7 +34,7 @@ namespace Mie_Permana
         private const int MarginH = 12;
 
         private StrukPembayaran(
-            DataTable items, string trxId, DateTime waktu, string kasir, decimal total,
+            List<DetailTransaksi> items, string trxId, DateTime waktu, string kasir, decimal total,
             string namaToko, string alamatToko, string teleponToko,
             int? bayar, int? kembalian)
         {
@@ -50,32 +50,33 @@ namespace Mie_Permana
             _kembalian   = kembalian;
         }
 
-        /// <summary>Muat data struk dari database.</summary>
+        // Muat data struk dari database.
         public static StrukPembayaran MuatDariDatabase(string transaksiId, int? bayar = null, int? kembalian = null)
         {
             if (!DatabaseHelper.BisaCetakStruk(transaksiId, out string pesan))
                 throw new InvalidOperationException(pesan);
 
-            DataRow? header = DatabaseHelper.AmbilHeaderStruk(transaksiId)
+            Transaksi? header = DatabaseHelper.AmbilHeaderStruk(transaksiId)
                 ?? throw new InvalidOperationException("Transaksi tidak ditemukan: " + transaksiId);
 
-            DataTable items = DatabaseHelper.AmbilDetailTransaksi(transaksiId);
-            if (items.Rows.Count == 0)
+            List<DetailTransaksi> items = DatabaseHelper.AmbilDetailTransaksi(transaksiId);
+            if (items.Count == 0)
                 throw new InvalidOperationException("Detail transaksi kosong.");
 
             return new StrukPembayaran(
                 items,
                 transaksiId,
-                Convert.ToDateTime(header["Waktu"]),
-                header["Kasir"]?.ToString() ?? "-",
-                Convert.ToDecimal(header["Total"]),
-                header["NamaToko"]?.ToString() ?? AppData.NamaToko,
-                header["Alamat"]?.ToString() ?? AppData.AlamatToko,
-                header["Telepon"]?.ToString() ?? AppData.TeleponToko,
+                header.Waktu,
+                header.NamaKasir,
+                header.Total,
+                AppData.NamaToko,
+                AppData.AlamatToko,
+                AppData.TeleponToko,
                 bayar,
                 kembalian);
         }
 
+        // Menampilkan window pratinjau struk pembayaran (Preview Dialog)
         public void TampilkanCrystalReport(IWin32Window? owner = null)
         {
             _itemIndex = 0;
@@ -88,6 +89,7 @@ namespace Mie_Permana
                 frm.ShowDialog();
         }
 
+        // Membuat objek PrintDocument untuk mengatur layout ukuran kertas Receipt 80mm
         private PrintDocument BuatPrintDocument()
         {
             var doc = new PrintDocument();
@@ -98,6 +100,7 @@ namespace Mie_Permana
             return doc;
         }
 
+        // Event handler cetak halaman struk (mengatur urutan rendering header, item, total, dan footer)
         private void OnPrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics!;
@@ -115,15 +118,15 @@ namespace Mie_Permana
             int rowH = 18;
             int maxY = e.MarginBounds.Bottom - 120;
 
-            while (_itemIndex < _items.Rows.Count && y + rowH < maxY)
+            while (_itemIndex < _items.Count && y + rowH < maxY)
             {
-                DataRow row = _items.Rows[_itemIndex];
+                DetailTransaksi row = _items[_itemIndex];
                 GambarBarisItem(g, x, y, w, row, rowH);
                 y += rowH;
                 _itemIndex++;
             }
 
-            bool selesai = _itemIndex >= _items.Rows.Count;
+            bool selesai = _itemIndex >= _items.Count;
             if (selesai)
             {
                 using var pen = new Pen(Color.LightGray, 0.5f);
@@ -136,6 +139,7 @@ namespace Mie_Permana
             e.HasMorePages = !selesai;
         }
 
+        // Menggambar header struk belanja (Nama Toko, Alamat, Telepon, Garis Batas)
         private int GambarHeader(Graphics g, int x, int y, int w)
         {
             using var br = new SolidBrush(ColorAccent);
@@ -158,6 +162,7 @@ namespace Mie_Permana
             return y;
         }
 
+        // Menggambar informasi meta transaksi (No. Transaksi, Tanggal/Waktu, Nama Kasir)
         private int GambarInfoTransaksi(Graphics g, int x, int y, int w)
         {
             TulisBarisLabel(g, x, ref y, w, "No. Transaksi", _trxId);
@@ -167,6 +172,7 @@ namespace Mie_Permana
             return y;
         }
 
+        // Menggambar background header tabel kolom item (Item, Qty, Subtotal)
         private static int GambarHeaderItem(Graphics g, int x, int y, int w)
         {
             using var bg = new SolidBrush(Color.FromArgb(245, 240, 235));
@@ -177,13 +183,12 @@ namespace Mie_Permana
             return y + 22;
         }
 
-        private static void GambarBarisItem(Graphics g, int x, int y, int w, DataRow row, int rowH)
+        // Menggambar baris produk/item pesanan pelanggan
+        private static void GambarBarisItem(Graphics g, int x, int y, int w, DetailTransaksi row, int rowH)
         {
-            string nama = row["NamaProduk"]?.ToString() ?? "";
-            int qty = Convert.ToInt32(row["Jumlah"]);
-            int sub = row["Subtotal"] != DBNull.Value
-                ? Convert.ToInt32(row["Subtotal"])
-                : qty * Convert.ToInt32(row["HargaSatuan"]);
+            string nama = row.NamaProduk;
+            int qty = row.Jumlah;
+            int sub = row.Subtotal;
 
             if (nama.Length > 22) nama = nama.Substring(0, 20) + "..";
 
@@ -192,6 +197,7 @@ namespace Mie_Permana
             g.DrawString(AppData.FormatRupiah(sub), FntBody, Brushes.Black, x + w - 56, y + 2);
         }
 
+        // Menggambar data ringkasan total biaya, pembayaran tunai, dan nominal kembalian
         private int GambarRingkasan(Graphics g, int x, int y, int w)
         {
             TulisBarisLabel(g, x, ref y, w, "TOTAL", AppData.FormatRupiah(_total), bold: true);
@@ -204,6 +210,7 @@ namespace Mie_Permana
             return y + 4;
         }
 
+        // Menggambar pesan penutup struk belanja dan tanggal cetak
         private static int GambarFooter(Graphics g, int x, int y, int w)
         {
             var sf = new StringFormat { Alignment = StringAlignment.Center };
@@ -215,6 +222,7 @@ namespace Mie_Permana
             return y + 14;
         }
 
+        // Method utilitas pembantu untuk membagi string label dan nilai secara rata kiri-kanan (alignment)
         private static void TulisBarisLabel(Graphics g, int x, ref int y, int w,
             string label, string nilai, bool bold = false)
         {

@@ -1,4 +1,4 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class RiwayatControl
     {
@@ -13,6 +13,7 @@
         private System.Windows.Forms.Button btnCetakStruk;
         private System.Windows.Forms.Button btnBatalkan;
         private System.Windows.Forms.Button btnExport;
+        private System.Windows.Forms.Button btnExportTxt;
 
         protected override void Dispose(bool disposing)
         {
@@ -38,6 +39,7 @@
             btnCetakStruk = new Button();
             btnBatalkan = new Button();
             btnExport = new Button();
+            btnExportTxt = new Button();
             lblJ = new Label();
             lblS = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvRiwayat).BeginInit();
@@ -204,6 +206,22 @@
             btnExport.UseVisualStyleBackColor = false;
             btnExport.Click += btnExport_Click;
             // 
+            // btnExportTxt
+            // 
+            btnExportTxt.BackColor = Color.White;
+            btnExportTxt.Cursor = Cursors.Hand;
+            btnExportTxt.FlatAppearance.BorderColor = Color.FromArgb(226, 221, 216);
+            btnExportTxt.FlatStyle = FlatStyle.Flat;
+            btnExportTxt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExportTxt.ForeColor = Color.FromArgb(26, 26, 26);
+            btnExportTxt.Location = new Point(400, 124);
+            btnExportTxt.Name = "btnExportTxt";
+            btnExportTxt.Size = new Size(110, 34);
+            btnExportTxt.TabIndex = 11;
+            btnExportTxt.Text = "Export TXT";
+            btnExportTxt.UseVisualStyleBackColor = false;
+            btnExportTxt.Click += btnExportTxt_Click;
+            // 
             // btnCetak
             // 
             btnCetak.BackColor = Color.White;
@@ -274,6 +292,7 @@
             Controls.Add(btnCetak);
             Controls.Add(btnCetakPenjualan);
             Controls.Add(btnExport);
+            Controls.Add(btnExportTxt);
             Controls.Add(dgvRiwayat);
             Font = new Font("Segoe UI", 9.5F);
             Name = "RiwayatControl";

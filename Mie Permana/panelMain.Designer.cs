@@ -1,10 +1,12 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class panelMain
     {
         private System.ComponentModel.IContainer components = null;
 
+        // MenuStrip fields
         private System.Windows.Forms.MenuStrip menuStrip;
+        private System.Windows.Forms.ToolStripLabel lblBrand;
         private System.Windows.Forms.ToolStripMenuItem menuItemMenu;
         private System.Windows.Forms.ToolStripMenuItem menuDashboard;
         private System.Windows.Forms.ToolStripMenuItem menuKasir;
@@ -15,6 +17,13 @@
         private System.Windows.Forms.ToolStripMenuItem menuKeluar;
         private System.Windows.Forms.ToolStripMenuItem menuItemBantuan;
         private System.Windows.Forms.ToolStripMenuItem menuTentang;
+        private System.Windows.Forms.ToolStripMenuItem menuItemJendela;
+        private System.Windows.Forms.ToolStripMenuItem menuTileVertical;
+        private System.Windows.Forms.ToolStripMenuItem menuTileHorizontal;
+        private System.Windows.Forms.ToolStripMenuItem menuCascade;
+        private System.Windows.Forms.ToolStripMenuItem menuItemDetach;
+
+        // StatusStrip fields
         private System.Windows.Forms.StatusStrip statusStrip;
         private System.Windows.Forms.ToolStripStatusLabel lblStatus;
 
@@ -26,157 +35,220 @@
 
         private void InitializeComponent()
         {
-            menuStrip = new MenuStrip();
-            lblBrand = new ToolStripLabel();
-            menuItemMenu = new ToolStripMenuItem();
-            menuDashboard = new ToolStripMenuItem();
-            menuKasir = new ToolStripMenuItem();
-            menuMasterData = new ToolStripMenuItem();
-            menuRiwayat = new ToolStripMenuItem();
-            menuPengaturan = new ToolStripMenuItem();
-            menuSep = new ToolStripSeparator();
-            menuKeluar = new ToolStripMenuItem();
-            menuItemBantuan = new ToolStripMenuItem();
-            menuTentang = new ToolStripMenuItem();
-            statusStrip = new StatusStrip();
-            lblStatus = new ToolStripStatusLabel();
-            menuStrip.SuspendLayout();
-            statusStrip.SuspendLayout();
-            SuspendLayout();
+            this.menuStrip = new System.Windows.Forms.MenuStrip();
+            this.lblBrand = new System.Windows.Forms.ToolStripLabel();
+            this.menuItemMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuDashboard = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuKasir = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuMasterData = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuRiwayat = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuPengaturan = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuSep = new System.Windows.Forms.ToolStripSeparator();
+            this.menuKeluar = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuItemBantuan = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuTentang = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuItemJendela = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuTileVertical = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuTileHorizontal = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuCascade = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuItemDetach = new System.Windows.Forms.ToolStripMenuItem();
+            this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            this.menuStrip.SuspendLayout();
+            this.statusStrip.SuspendLayout();
+            this.SuspendLayout();
             // 
             // menuStrip
             // 
-            menuStrip.BackColor = Color.FromArgb(232, 71, 10);
-            menuStrip.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            menuStrip.ForeColor = Color.White;
-            menuStrip.ImageScalingSize = new Size(20, 20);
-            menuStrip.Items.AddRange(new ToolStripItem[] { lblBrand, menuItemMenu, menuItemBantuan });
-            menuStrip.Location = new Point(0, 0);
-            menuStrip.Name = "menuStrip";
-            menuStrip.Padding = new Padding(4, 2, 0, 2);
-            menuStrip.RenderMode = ToolStripRenderMode.Professional;
-            menuStrip.Size = new Size(1262, 31);
-            menuStrip.TabIndex = 2;
-            menuStrip.ItemClicked += menuStrip_ItemClicked;
+            this.menuStrip.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(71)))), ((int)(((byte)(10)))));
+            this.menuStrip.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.menuStrip.ForeColor = System.Drawing.Color.White;
+            this.menuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.lblBrand,
+            this.menuItemMenu,
+            this.menuItemJendela,
+            this.menuItemBantuan,
+            this.menuItemDetach});
+            this.menuStrip.Location = new System.Drawing.Point(0, 0);
+            this.menuStrip.Name = "menuStrip";
+            this.menuStrip.Padding = new System.Windows.Forms.Padding(4, 2, 0, 2);
+            this.menuStrip.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
+            this.menuStrip.Size = new System.Drawing.Size(1262, 31);
+            this.menuStrip.TabIndex = 2;
+            this.menuStrip.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.menuStrip_ItemClicked);
             // 
             // lblBrand
             // 
-            lblBrand.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblBrand.ForeColor = Color.White;
-            lblBrand.Name = "lblBrand";
-            lblBrand.Size = new Size(213, 24);
-            lblBrand.Text = "Gerobak Mie Permana  |  ";
+            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblBrand.ForeColor = System.Drawing.Color.White;
+            this.lblBrand.Name = "lblBrand";
+            this.lblBrand.Size = new System.Drawing.Size(213, 24);
+            this.lblBrand.Text = "Gerobak Mie Permana  |  ";
             // 
             // menuItemMenu
             // 
-            menuItemMenu.BackColor = Color.FromArgb(232, 71, 10);
-            menuItemMenu.DropDownItems.AddRange(new ToolStripItem[] { menuDashboard, menuKasir, menuMasterData, menuRiwayat, menuPengaturan, menuSep, menuKeluar });
-            menuItemMenu.ForeColor = Color.White;
-            menuItemMenu.Name = "menuItemMenu";
-            menuItemMenu.Size = new Size(69, 27);
-            menuItemMenu.Text = "Menu";
+            this.menuItemMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(71)))), ((int)(((byte)(10)))));
+            this.menuItemMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuDashboard,
+            this.menuKasir,
+            this.menuMasterData,
+            this.menuRiwayat,
+            this.menuPengaturan,
+            this.menuSep,
+            this.menuKeluar});
+            this.menuItemMenu.ForeColor = System.Drawing.Color.White;
+            this.menuItemMenu.Name = "menuItemMenu";
+            this.menuItemMenu.Size = new System.Drawing.Size(69, 27);
+            this.menuItemMenu.Text = "Menu";
             // 
             // menuDashboard
             // 
-            menuDashboard.Name = "menuDashboard";
-            menuDashboard.Size = new Size(255, 28);
-            menuDashboard.Text = "Dashboard";
-            menuDashboard.Click += menuDashboard_Click;
+            this.menuDashboard.Name = "menuDashboard";
+            this.menuDashboard.Size = new System.Drawing.Size(255, 28);
+            this.menuDashboard.Text = "Dashboard";
+            this.menuDashboard.Click += new System.EventHandler(this.menuDashboard_Click);
             // 
             // menuKasir
             // 
-            menuKasir.Name = "menuKasir";
-            menuKasir.Size = new Size(255, 28);
-            menuKasir.Text = "POS / Kasir";
-            menuKasir.Click += menuKasir_Click;
+            this.menuKasir.Name = "menuKasir";
+            this.menuKasir.Size = new System.Drawing.Size(255, 28);
+            this.menuKasir.Text = "POS / Kasir";
+            this.menuKasir.Click += new System.EventHandler(this.menuKasir_Click);
             // 
             // menuMasterData
             // 
-            menuMasterData.Name = "menuMasterData";
-            menuMasterData.Size = new Size(255, 28);
-            menuMasterData.Text = "Master Data Produk";
-            menuMasterData.Click += menuMasterData_Click;
+            this.menuMasterData.Name = "menuMasterData";
+            this.menuMasterData.Size = new System.Drawing.Size(255, 28);
+            this.menuMasterData.Text = "Master Data Produk";
+            this.menuMasterData.Click += new System.EventHandler(this.menuMasterData_Click);
             // 
             // menuRiwayat
             // 
-            menuRiwayat.Name = "menuRiwayat";
-            menuRiwayat.Size = new Size(255, 28);
-            menuRiwayat.Text = "Riwayat Transaksi";
-            menuRiwayat.Click += menuRiwayat_Click;
+            this.menuRiwayat.Name = "menuRiwayat";
+            this.menuRiwayat.Size = new System.Drawing.Size(255, 28);
+            this.menuRiwayat.Text = "Riwayat Transaksi";
+            this.menuRiwayat.Click += new System.EventHandler(this.menuRiwayat_Click);
             // 
             // menuPengaturan
             // 
-            menuPengaturan.Name = "menuPengaturan";
-            menuPengaturan.Size = new Size(255, 28);
-            menuPengaturan.Text = "Pengaturan";
-            menuPengaturan.Click += menuPengaturan_Click;
+            this.menuPengaturan.Name = "menuPengaturan";
+            this.menuPengaturan.Size = new System.Drawing.Size(255, 28);
+            this.menuPengaturan.Text = "Pengaturan";
+            this.menuPengaturan.Click += new System.EventHandler(this.menuPengaturan_Click);
             // 
             // menuSep
             // 
-            menuSep.Name = "menuSep";
-            menuSep.Size = new Size(252, 6);
+            this.menuSep.Name = "menuSep";
+            this.menuSep.Size = new System.Drawing.Size(252, 6);
             // 
             // menuKeluar
             // 
-            menuKeluar.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            menuKeluar.ForeColor = Color.FromArgb(220, 38, 38);
-            menuKeluar.Name = "menuKeluar";
-            menuKeluar.Size = new Size(255, 28);
-            menuKeluar.Text = "Keluar";
-            menuKeluar.Click += menuKeluar_Click;
+            this.menuKeluar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.menuKeluar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
+            this.menuKeluar.Name = "menuKeluar";
+            this.menuKeluar.Size = new System.Drawing.Size(255, 28);
+            this.menuKeluar.Text = "Keluar";
+            this.menuKeluar.Click += new System.EventHandler(this.menuKeluar_Click);
             // 
             // menuItemBantuan
             // 
-            menuItemBantuan.BackColor = Color.FromArgb(232, 71, 10);
-            menuItemBantuan.DropDownItems.AddRange(new ToolStripItem[] { menuTentang });
-            menuItemBantuan.ForeColor = Color.White;
-            menuItemBantuan.Name = "menuItemBantuan";
-            menuItemBantuan.Size = new Size(90, 27);
-            menuItemBantuan.Text = "Bantuan";
+            this.menuItemBantuan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(71)))), ((int)(((byte)(10)))));
+            this.menuItemBantuan.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuTentang});
+            this.menuItemBantuan.ForeColor = System.Drawing.Color.White;
+            this.menuItemBantuan.Name = "menuItemBantuan";
+            this.menuItemBantuan.Size = new System.Drawing.Size(90, 27);
+            this.menuItemBantuan.Text = "Bantuan";
             // 
             // menuTentang
             // 
-            menuTentang.Name = "menuTentang";
-            menuTentang.Size = new Size(227, 28);
-            menuTentang.Text = "Tentang Aplikasi";
-            menuTentang.Click += menuTentang_Click;
+            this.menuTentang.Name = "menuTentang";
+            this.menuTentang.Size = new System.Drawing.Size(227, 28);
+            this.menuTentang.Text = "Tentang Aplikasi";
+            this.menuTentang.Click += new System.EventHandler(this.menuTentang_Click);
+            // 
+            // menuItemJendela
+            // 
+            this.menuItemJendela.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(71)))), ((int)(((byte)(10)))));
+            this.menuItemJendela.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuTileVertical,
+            this.menuTileHorizontal,
+            this.menuCascade});
+            this.menuItemJendela.ForeColor = System.Drawing.Color.White;
+            this.menuItemJendela.Name = "menuItemJendela";
+            this.menuItemJendela.Size = new System.Drawing.Size(78, 27);
+            this.menuItemJendela.Text = "Jendela";
+            // 
+            // menuTileVertical
+            // 
+            this.menuTileVertical.Name = "menuTileVertical";
+            this.menuTileVertical.Size = new System.Drawing.Size(224, 28);
+            this.menuTileVertical.Text = "Sejajar Vertikal";
+            this.menuTileVertical.Click += new System.EventHandler(this.menuTileVertical_Click);
+            // 
+            // menuTileHorizontal
+            // 
+            this.menuTileHorizontal.Name = "menuTileHorizontal";
+            this.menuTileHorizontal.Size = new System.Drawing.Size(224, 28);
+            this.menuTileHorizontal.Text = "Sejajar Horizontal";
+            this.menuTileHorizontal.Click += new System.EventHandler(this.menuTileHorizontal_Click);
+            // 
+            // menuCascade
+            // 
+            this.menuCascade.Name = "menuCascade";
+            this.menuCascade.Size = new System.Drawing.Size(224, 28);
+            this.menuCascade.Text = "Tumpuk (Cascade)";
+            this.menuCascade.Click += new System.EventHandler(this.menuCascade_Click);
+            // 
+            // menuItemDetach
+            // 
+            this.menuItemDetach.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(60)))), ((int)(((byte)(5)))));
+            this.menuItemDetach.ForeColor = System.Drawing.Color.White;
+            this.menuItemDetach.Margin = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.menuItemDetach.Name = "menuItemDetach";
+            this.menuItemDetach.Size = new System.Drawing.Size(130, 27);
+            this.menuItemDetach.Text = "⧉ Lepas Jendela";
+            this.menuItemDetach.ToolTipText = "Lepaskan Jendela Aktif ke Jendela Terpisah (Ctrl+D)";
+            this.menuItemDetach.Click += new System.EventHandler(this.menuItemDetach_Click);
             // 
             // statusStrip
             // 
-            statusStrip.BackColor = Color.White;
-            statusStrip.ImageScalingSize = new Size(20, 20);
-            statusStrip.Items.AddRange(new ToolStripItem[] { lblStatus });
-            statusStrip.Location = new Point(0, 707);
-            statusStrip.Name = "statusStrip";
-            statusStrip.Size = new Size(1262, 26);
-            statusStrip.TabIndex = 1;
+            this.statusStrip.BackColor = System.Drawing.Color.White;
+            this.statusStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.lblStatus});
+            this.statusStrip.Location = new System.Drawing.Point(0, 707);
+            this.statusStrip.Name = "statusStrip";
+            this.statusStrip.Size = new System.Drawing.Size(1262, 26);
+            this.statusStrip.TabIndex = 1;
             // 
             // lblStatus
             // 
-            lblStatus.ForeColor = Color.FromArgb(85, 85, 85);
-            lblStatus.Name = "lblStatus";
-            lblStatus.Size = new Size(197, 20);
-            lblStatus.Text = "Pengguna:   |    |  08/06/2026";
+            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Size = new System.Drawing.Size(197, 20);
+            this.lblStatus.Text = "Pengguna:   |    |  08/06/2026";
             // 
             // panelMain
             // 
-            BackColor = Color.FromArgb(230, 225, 220);
-            ClientSize = new Size(1262, 733);
-            Controls.Add(statusStrip);
-            Controls.Add(menuStrip);
-            Font = new Font("Segoe UI", 9.5F);
-            IsMdiContainer = true;
-            MainMenuStrip = menuStrip;
-            Name = "panelMain";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "Gerobak Mie Permana - POS System";
-            menuStrip.ResumeLayout(false);
-            menuStrip.PerformLayout();
-            statusStrip.ResumeLayout(false);
-            statusStrip.PerformLayout();
-            ResumeLayout(false);
-            PerformLayout();
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(225)))), ((int)(((byte)(220)))));
+            this.ClientSize = new System.Drawing.Size(1262, 733);
+            this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.menuStrip);
+            this.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.IsMdiContainer = true;
+            this.MainMenuStrip = this.menuStrip;
+            this.Name = "panelMain";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "Gerobak Mie Permana - POS System";
+            this.menuStrip.ResumeLayout(false);
+            this.menuStrip.PerformLayout();
+            this.statusStrip.ResumeLayout(false);
+            this.statusStrip.PerformLayout();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
         }
-        private ToolStripLabel lblBrand;
     }
 }

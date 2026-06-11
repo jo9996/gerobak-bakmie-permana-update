@@ -17,10 +17,11 @@ namespace Mie_Permana
         private readonly List<ItemKeranjangDB> _keranjang = new List<ItemKeranjangDB>();
 
         private string _kategoriAktif = "Semua";
-        private DataTable _dtProduk = new DataTable();
+        private List<Produk> _dtProduk = new List<Produk>();
 
         private readonly string[] _arrKategori = { "Semua", "Makanan", "Minuman", "Tambahan" };
 
+        // Konstruktor untuk class KasirControl
         public KasirControl()
         {
             InitializeComponent();
@@ -33,8 +34,15 @@ namespace Mie_Permana
             TampilkanGridMenu();
         }
 
+        // Method untuk melakukan operasi AturLayout
         private void AturLayout()
         {
+            if (this.WindowState == FormWindowState.Minimized || 
+                (this.MdiParent != null && this.MdiParent.WindowState == FormWindowState.Minimized) ||
+                this.ClientSize.Width <= 100 || this.ClientSize.Height <= 100)
+            {
+                return;
+            }
             FormLayoutHelper.AturJudul(lblJ, lblS);
             FormLayoutHelper.LetakkanDuaKolom(pnlKiri, pnlKanan, this, 336, FormLayoutHelper.GetContentTop(lblS));
 
@@ -53,6 +61,7 @@ namespace Mie_Permana
             lblTotal.SetBounds(pnlFooter.Width - 14 - 162, 66, 162, 28);
         }
 
+        // Method untuk melakukan operasi MuatProdukDariDB
         private void MuatProdukDariDB()
         {
             try
@@ -65,6 +74,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi TampilkanKategori
         private void TampilkanKategori()
         {
             pnlKategori.Controls.Clear();
@@ -102,11 +112,13 @@ namespace Mie_Permana
             }
         }
 
+        // Menangani event untuk kotak teks CariMenu_TextChanged
         private void txtCariMenu_TextChanged(object sender, EventArgs e)
         {
             TampilkanGridMenu();
         }
 
+        // Method untuk melakukan operasi TampilkanGridMenu
         private void TampilkanGridMenu()
         {
             pnlGridMenu.Controls.Clear();
@@ -114,21 +126,21 @@ namespace Mie_Permana
             string cari = txtCariMenu.Text.Trim().ToLower();
 
             // === LINQ: Filter + Sort (OrderBy nama produk A-Z) ===
-            var menuTerfilter = _dtProduk.AsEnumerable()
+            var menuTerfilter = _dtProduk
                 .Where(row =>
-                    (_kategoriAktif == "Semua" || row["Kategori"].ToString() == _kategoriAktif) &&
-                    (string.IsNullOrEmpty(cari) || (row["NamaProduk"]?.ToString() ?? "").ToLower().Contains(cari)))
-                .OrderBy(row => row["NamaProduk"]?.ToString())
-                .ThenBy(row => Convert.ToInt32(row["Harga"]))
+                    (_kategoriAktif == "Semua" || row.Kategori == _kategoriAktif) &&
+                    (string.IsNullOrEmpty(cari) || row.NamaProduk.ToLower().Contains(cari)))
+                .OrderBy(row => row.NamaProduk)
+                .ThenBy(row => row.Harga)
                 .ToList();
 
             // Render UI menggunakan hasil filter dari LINQ
             foreach (var row in menuTerfilter)
             {
-                string nama = row["NamaProduk"].ToString() ?? "";
-                int id = Convert.ToInt32(row["Id"]);
-                int harga = Convert.ToInt32(row["Harga"]);
-                int stok = Convert.ToInt32(row["Stok"]);
+                string nama = row.NamaProduk;
+                int id = row.Id;
+                int harga = row.Harga;
+                int stok = row.Stok;
 
                 int captureId = id;
                 int captureHarga = harga;
@@ -192,6 +204,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi TambahKeranjang
         private void TambahKeranjang(int produkId, string nama, int harga, int stokMax)
         {
             // === INTEGRASI LINQ 2: Mencari item di dalam list keranjang ===
@@ -228,6 +241,7 @@ namespace Mie_Permana
             TampilkanKeranjang();
         }
 
+        // Method untuk melakukan operasi UbahJumlah
         private void UbahJumlah(int produkId, int delta)
         {
             // === INTEGRASI LINQ 3: Mencari item spesifik untuk diubah jumlahnya ===
@@ -244,6 +258,7 @@ namespace Mie_Permana
             TampilkanKeranjang();
         }
 
+        // Method untuk melakukan operasi TampilkanKeranjang
         private void TampilkanKeranjang()
         {
             pnlItemKeranjang.Controls.Clear();
@@ -314,7 +329,7 @@ namespace Mie_Permana
                 {
                     Text = item.Jumlah.ToString(),
                     Location = new Point(220, 14),
-                    Size = new Size(26, 22),
+                    Size = new Size(40, 22),
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(26, 26, 26),
                     BackColor = Color.FromArgb(250, 248, 245),
@@ -324,7 +339,7 @@ namespace Mie_Permana
                 var bp = new Button
                 {
                     Text = "+",
-                    Location = new Point(250, 12),
+                    Location = new Point(264, 12),
                     Size = new Size(28, 28),
                     FlatStyle = FlatStyle.Flat,
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -348,11 +363,13 @@ namespace Mie_Permana
             btnBayar.Enabled = true;
         }
 
+        // Menangani event untuk tombol Bayar_Click
         private void btnBayar_Click(object sender, EventArgs e)
         {
             ProsesPayment();
         }
 
+        // Method untuk melakukan operasi ProsesPayment
         private void ProsesPayment()
         {
             // === INTEGRASI LINQ 5: Perhitungan Total dan Jumlah Keseluruhan ===
@@ -420,7 +437,7 @@ namespace Mie_Permana
         {
             using var dlg = new Form();
             dlg.Text = judul;
-            dlg.Size = new Size(400, 180);
+            dlg.ClientSize = new Size(400, 175);
             dlg.StartPosition = FormStartPosition.CenterParent;
             dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
             dlg.MaximizeBox = false;
@@ -428,17 +445,51 @@ namespace Mie_Permana
             dlg.BackColor = Color.White;
             dlg.Font = new Font("Segoe UI", 9.5F);
 
-            var lbl = new Label { Text = prompt, Location = new Point(16, 16), Size = new Size(368, 40), Font = new Font("Segoe UI", 9.5F) };
-            var txt = new TextBox { Location = new Point(16, 60), Size = new Size(368, 25), Font = new Font("Segoe UI", 9.5F), BorderStyle = BorderStyle.FixedSingle, Text = defaultVal };
+            var lbl = new Label { 
+                Text = prompt, 
+                Location = new Point(20, 20), 
+                Size = new Size(360, 44), 
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(40, 40, 40)
+            };
+            
+            var txt = new TextBox { 
+                Location = new Point(20, 74), 
+                Size = new Size(360, 25), 
+                Font = new Font("Segoe UI", 10.5F), 
+                BorderStyle = BorderStyle.FixedSingle, 
+                Text = defaultVal 
+            };
             txt.GotFocus += (s, e) => txt.SelectAll();
 
-            var bOk = new Button { Text = "OK", Location = new Point(198, 100), Size = new Size(90, 34), Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), BackColor = Color.FromArgb(232, 71, 10), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+            var bOk = new Button { 
+                Text = "OK", 
+                Location = new Point(190, 117), 
+                Size = new Size(90, 36), 
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), 
+                BackColor = Color.FromArgb(232, 71, 10), 
+                ForeColor = Color.White, 
+                FlatStyle = FlatStyle.Flat, 
+                DialogResult = DialogResult.OK,
+                Cursor = Cursors.Hand
+            };
             bOk.FlatAppearance.BorderSize = 0;
 
-            var bCancel = new Button { Text = "Batal", Location = new Point(296, 100), Size = new Size(90, 34), Font = new Font("Segoe UI", 9.5F), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.Cancel };
+            var bCancel = new Button { 
+                Text = "Batal", 
+                Location = new Point(290, 117), 
+                Size = new Size(90, 36), 
+                Font = new Font("Segoe UI", 9.5F), 
+                FlatStyle = FlatStyle.Flat, 
+                DialogResult = DialogResult.Cancel,
+                Cursor = Cursors.Hand
+            };
             bCancel.FlatAppearance.BorderColor = Color.FromArgb(220, 215, 210);
 
-            dlg.Controls.Add(lbl); dlg.Controls.Add(txt); dlg.Controls.Add(bOk); dlg.Controls.Add(bCancel);
+            dlg.Controls.Add(lbl); 
+            dlg.Controls.Add(txt); 
+            dlg.Controls.Add(bOk); 
+            dlg.Controls.Add(bCancel);
             dlg.AcceptButton = bOk;
             dlg.CancelButton = bCancel;
 

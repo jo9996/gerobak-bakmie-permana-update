@@ -1,4 +1,4 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class utama
     {
@@ -99,9 +99,7 @@
             this.lblS.Name = "lblS";
             this.lblS.Text = "Selamat datang kembali!";
 
-            // ════════════════════════════════════════════════════════════════════
-            //  KARTU KPI 1 - Total Penjualan
-            // ════════════════════════════════════════════════════════════════════
+            // ── KARTU KPI 1 - Total Penjualan ──
 
             // 
             // lblKartu1Title
@@ -147,9 +145,7 @@
             this.pnlKartu1.Name = "pnlKartu1";
             this.pnlKartu1.Size = new System.Drawing.Size(260, 100);
 
-            // ════════════════════════════════════════════════════════════════════
-            //  KARTU KPI 2 - Jumlah Pesanan
-            // ════════════════════════════════════════════════════════════════════
+            // ── KARTU KPI 2 - Jumlah Pesanan ──
 
             // 
             // lblKartu2Title
@@ -195,9 +191,7 @@
             this.pnlKartu2.Name = "pnlKartu2";
             this.pnlKartu2.Size = new System.Drawing.Size(200, 100);
 
-            // ════════════════════════════════════════════════════════════════════
-            //  KARTU KPI 3 - Stok Menipis
-            // ════════════════════════════════════════════════════════════════════
+            // ── KARTU KPI 3 - Stok Menipis ──
 
             // 
             // lblKartu3Title
@@ -243,9 +237,7 @@
             this.pnlKartu3.Name = "pnlKartu3";
             this.pnlKartu3.Size = new System.Drawing.Size(200, 100);
 
-            // ════════════════════════════════════════════════════════════════════
-            //  PANEL GRAFIK BAR CHART 7 HARI
-            // ════════════════════════════════════════════════════════════════════
+            // ── PANEL GRAFIK BAR CHART 7 HARI ──
 
             // 
             // lblGrafikTitle
@@ -277,9 +269,7 @@
             this.pnlGrafikWrapper.Name = "pnlGrafikWrapper";
             this.pnlGrafikWrapper.Size = new System.Drawing.Size(550, 340);
 
-            // ════════════════════════════════════════════════════════════════════
-            //  PANEL TRANSAKSI TERBARU
-            // ════════════════════════════════════════════════════════════════════
+            // ── PANEL TRANSAKSI TERBARU ──
 
             // 
             // lblTrxTitle

@@ -1,12 +1,12 @@
-﻿using System;
+using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
 
 namespace Mie_Permana
 {
-    /// Helper class untuk koneksi ADO.NET ke SQL Server
-    /// Week 9 - ADO.NET: Connection, Command, DataReader, DataAdapter
+    // Helper class untuk koneksi ADO.NET ke SQL Server
+    // Week 9 - ADO.NET: Connection, Command, DataReader, DataAdapter
     public static class DatabaseHelper
     {
         // ── Connection String 
@@ -36,6 +36,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi PastikanTeksWajib
         private static string PastikanTeksWajib(string nilai, string namaField)
         {
             if (string.IsNullOrWhiteSpace(nilai))
@@ -43,12 +44,14 @@ namespace Mie_Permana
             return nilai.Trim();
         }
 
+        // Method untuk melakukan operasi PastikanIdValid
         private static void PastikanIdValid(int id, string namaField)
         {
             if (id <= 0)
                 throw new ArgumentOutOfRangeException(namaField, $"{namaField} harus lebih dari 0.");
         }
 
+        // Method untuk melakukan operasi ValidasiProdukInput
         private static void ValidasiProdukInput(string nama, string kategori, int harga, int stok)
         {
             PastikanTeksWajib(nama, nameof(nama));
@@ -59,6 +62,7 @@ namespace Mie_Permana
                 throw new ArgumentOutOfRangeException(nameof(stok), "Stok tidak boleh negatif.");
         }
 
+        // Method untuk melakukan operasi ValidasiPenggunaInput
         private static void ValidasiPenggunaInput(string username, string password, string namaLengkap, string role)
         {
             PastikanTeksWajib(username, nameof(username));
@@ -76,6 +80,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi ValidasiPengaturanInput
         private static void ValidasiPengaturanInput(string namaToko, string telepon)
         {
             PastikanTeksWajib(namaToko, nameof(namaToko));
@@ -118,12 +123,10 @@ namespace Mie_Permana
                 throw new ArgumentOutOfRangeException(nameof(hargaSatuan), "Harga satuan harus lebih dari 0.");
         }
 
-        // ══════════════════════════════════════════════════
-        //  PENGGUNA
-        // ══════════════════════════════════════════════════
+        // ── PENGGUNA ──
 
-        /// Cek login dari database (Week 9 - DataReader)
-        public static DataRow? CekLogin(string username, string password)
+        // Cek login dari database (Week 9 - DataReader)
+        public static Pengguna? CekLogin(string username, string password)
         {
             username = PastikanTeksWajib(username, nameof(username));
             password = PastikanTeksWajib(password, nameof(password));
@@ -134,20 +137,30 @@ namespace Mie_Permana
                 string sql = "SELECT Id, Username, NamaLengkap, Role FROM Pengguna " +
                              "WHERE Username = @user AND Password = @pass";
 
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@user", username);
-                cmd.Parameters.AddWithValue("@pass", password);
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@user", username);
+                    cmd.Parameters.AddWithValue("@pass", password);
 
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-
-                if (dt.Rows.Count > 0)
-                    return dt.Rows[0];
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Pengguna
+                            {
+                                Id = reader.GetInt32(0),
+                                Username = reader.GetString(1),
+                                NamaLengkap = reader.GetString(2),
+                                Role = reader.GetString(3)
+                            };
+                        }
+                    }
+                }
                 return null;
             }
         }
 
+        // Method untuk melakukan operasi AmbilSemuaPengguna
         public static DataTable AmbilSemuaPengguna()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -161,6 +174,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi TambahPengguna
         public static bool TambahPengguna(string username, string password, string namaLengkap, string role)
         {
             ValidasiPenggunaInput(username, password, namaLengkap, role);
@@ -179,6 +193,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi UpdatePengguna
         public static bool UpdatePengguna(int id, string username, string namaLengkap, string role)
         {
             PastikanIdValid(id, nameof(id));
@@ -208,6 +223,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusPengguna
         public static bool HapusPengguna(int id)
         {
             PastikanIdValid(id, nameof(id));
@@ -222,34 +238,47 @@ namespace Mie_Permana
             }
         }
 
-        // ══════════════════════════════════════════════════
-        //  PRODUK — CRUD (Week 10)
-        // ══════════════════════════════════════════════════
+        // ── PRODUK — CRUD (Week 10) ──
 
-        /// Ambil semua produk (Week 9 - DataAdapter + DataTable)
-        public static DataTable AmbilSemuaProduk()
+        // Ambil semua produk (Week 9 - DataReader + List<Produk>)
+        public static List<Produk> AmbilSemuaProduk()
         {
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
                 string sql = @"SELECT p.Id, p.NamaProduk, k.NamaKategori AS Kategori,
-                               p.Harga, p.Stok, p.IsAktif
+                               p.Harga, p.Stok, p.IsAktif, p.KategoriId
                                FROM Produk p
                                INNER JOIN Kategori k ON p.KategoriId = k.Id
                                WHERE p.IsAktif = 1
                                ORDER BY p.Id";
 
-                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    var list = new List<Produk>();
+                    while (reader.Read())
+                    {
+                        list.Add(new Produk
+                        {
+                            Id = reader.GetInt32(0),
+                            NamaProduk = reader.GetString(1),
+                            Kategori = reader.GetString(2),
+                            Harga = reader.GetInt32(3),
+                            Stok = reader.GetInt32(4),
+                            IsAktif = reader.GetBoolean(5),
+                            KategoriId = reader.GetInt32(6)
+                        });
+                    }
+                    return list;
+                }
             }
         }
 
         // FUNGSI CariProduk() TELAH DIHAPUS 
         // Karena pencarian sekarang ditangani jauh lebih cepat oleh LINQ di UI (InventoriControl & KasirControl)
 
-        /// Tambah produk baru
+        // Tambah produk baru
         public static bool TambahProduk(string nama, string kategori, int harga, int stok)
         {
             ValidasiProdukInput(nama, kategori, harga, stok);
@@ -275,7 +304,7 @@ namespace Mie_Permana
             }
         }
 
-        /// Update produk
+        // Update produk
         public static bool UpdateProduk(int id, string nama, string kategori, int harga, int stok)
         {
             PastikanIdValid(id, nameof(id));
@@ -302,7 +331,7 @@ namespace Mie_Permana
             }
         }
 
-        /// Hapus produk / soft delete
+        // Hapus produk / soft delete
         public static bool HapusProduk(int id)
         {
             PastikanIdValid(id, nameof(id));
@@ -319,7 +348,7 @@ namespace Mie_Permana
             }
         }
 
-        /// Update stok setelah transaksi
+        // Update stok setelah transaksi
         public static void KurangiStok(int produkId, int jumlah)
         {
             PastikanIdValid(produkId, nameof(produkId));
@@ -338,22 +367,31 @@ namespace Mie_Permana
             }
         }
 
-        // ══════════════════════════════════════════════════
-        //  KATEGORI
-        // ══════════════════════════════════════════════════
+        // ── KATEGORI ──
 
-        public static DataTable AmbilSemuaKategori()
+        public static List<Kategori> AmbilSemuaKategori()
         {
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
-                SqlDataAdapter da = new SqlDataAdapter("SELECT Id, NamaKategori FROM Kategori ORDER BY Id", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
+                using (SqlCommand cmd = new SqlCommand("SELECT Id, NamaKategori FROM Kategori ORDER BY Id", conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    var list = new List<Kategori>();
+                    while (reader.Read())
+                    {
+                        list.Add(new Kategori
+                        {
+                            Id = reader.GetInt32(0),
+                            NamaKategori = reader.GetString(1)
+                        });
+                    }
+                    return list;
+                }
             }
         }
 
+        // Method untuk melakukan operasi TambahKategori
         public static bool TambahKategori(string namaKategori)
         {
             namaKategori = PastikanTeksWajib(namaKategori, nameof(namaKategori));
@@ -368,6 +406,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi UpdateKategori
         public static bool UpdateKategori(int id, string namaKategori)
         {
             PastikanIdValid(id, nameof(id));
@@ -384,6 +423,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusKategori
         public static bool HapusKategori(int id)
         {
             PastikanIdValid(id, nameof(id));
@@ -398,6 +438,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi AmbilKategoriId
         private static int AmbilKategoriId(SqlConnection conn, string namaKategori)
         {
             namaKategori = PastikanTeksWajib(namaKategori, nameof(namaKategori));
@@ -413,12 +454,10 @@ namespace Mie_Permana
             return 1;
         }
 
-        // ══════════════════════════════════════════════════
-        //  TRANSAKSI (Week 10 - INSERT + Transaction)
-        // ══════════════════════════════════════════════════
+        // ── TRANSAKSI (Week 10 - INSERT + Transaction) ──
 
-        /// Simpan transaksi lengkap dengan detail
-        /// Menggunakan SqlTransaction untuk atomicity
+        // Simpan transaksi lengkap dengan detail
+        // Menggunakan SqlTransaction untuk atomicity
         public static bool SimpanTransaksi(string trxId, int penggunaId,
             decimal total, int jumlahItem, List<ItemKeranjangDB> items)
         {
@@ -478,26 +517,42 @@ namespace Mie_Permana
             }
         }
 
-        /// Ambil semua transaksi untuk riwayat
-        public static DataTable AmbilSemuaTransaksi()
+        // Ambil semua transaksi untuk riwayat
+        public static List<Transaksi> AmbilSemuaTransaksi()
         {
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
                 string sql = @"SELECT t.Id, t.Waktu, u.NamaLengkap AS Kasir,
-                               t.Total, t.JumlahItem, t.Status
+                               t.Total, t.JumlahItem, t.Status, t.PenggunaId
                                FROM Transaksi t
                                INNER JOIN Pengguna u ON t.PenggunaId = u.Id
                                ORDER BY t.Waktu DESC";
 
-                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    var list = new List<Transaksi>();
+                    while (reader.Read())
+                    {
+                        list.Add(new Transaksi
+                        {
+                            Id = reader.GetString(0),
+                            Waktu = reader.GetDateTime(1),
+                            NamaKasir = reader.GetString(2),
+                            Total = Convert.ToInt32(reader.GetDecimal(3)),
+                            JumlahItem = reader.GetInt32(4),
+                            Status = reader.GetString(5),
+                            PenggunaId = reader.IsDBNull(6) ? 0 : reader.GetInt32(6)
+                        });
+                    }
+                    return list;
+                }
             }
         }
 
-        public static DataRow? AmbilTransaksiById(string transaksiId)
+        // Method untuk melakukan operasi AmbilTransaksiById
+        public static Transaksi? AmbilTransaksiById(string transaksiId)
         {
             transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
 
@@ -505,19 +560,35 @@ namespace Mie_Permana
             {
                 conn.Open();
                 string sql = @"SELECT t.Id, t.Waktu, u.NamaLengkap AS Kasir,
-                               t.Total, t.JumlahItem, t.Status
+                               t.Total, t.JumlahItem, t.Status, t.PenggunaId
                                FROM Transaksi t
                                INNER JOIN Pengguna u ON t.PenggunaId = u.Id
                                WHERE t.Id = @id";
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@id", transaksiId);
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", transaksiId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Transaksi
+                            {
+                                Id = reader.GetString(0),
+                                Waktu = reader.GetDateTime(1),
+                                NamaKasir = reader.GetString(2),
+                                Total = Convert.ToInt32(reader.GetDecimal(3)),
+                                JumlahItem = reader.GetInt32(4),
+                                Status = reader.GetString(5),
+                                PenggunaId = reader.IsDBNull(6) ? 0 : reader.GetInt32(6)
+                            };
+                        }
+                    }
+                }
+                return null;
             }
         }
 
+        // Method untuk melakukan operasi UpdateStatusTransaksi
         public static bool UpdateStatusTransaksi(string transaksiId, string status)
         {
             transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
@@ -534,6 +605,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusTransaksi
         public static bool HapusTransaksi(string transaksiId)
         {
             transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
@@ -565,7 +637,7 @@ namespace Mie_Permana
             }
         }
 
-        /// Hitung total penjualan untuk dashboard 
+        // Hitung total penjualan untuk dashboard 
         public static decimal HitungTotalPenjualan()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -578,6 +650,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HitungJumlahTransaksi
         public static int HitungJumlahTransaksi()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -589,6 +662,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HitungStokMenipis
         public static int HitungStokMenipis()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -600,7 +674,7 @@ namespace Mie_Permana
             }
         }
 
-        /// Generate ID transaksi berikutnya
+        // Generate ID transaksi berikutnya
         public static string GenerateIdTrx()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -613,11 +687,47 @@ namespace Mie_Permana
             }
         }
 
-        // ══════════════════════════════════════════════════
-        //  PENGATURAN
-        // ══════════════════════════════════════════════════
+        // ── DataSet: Ambil data ringkasan dashboard dalam satu DataSet ──
+        // Menggunakan DataSet + SqlDataAdapter untuk memuat beberapa tabel sekaligus.
+        // DataSet berisi:
+        //   Table[0] "Ringkasan"  → 1 baris: TotalPenjualan, JumlahTransaksi, StokMenipis
+        //   Table[1] "StokMenipis" → daftar produk yang stoknya < 10
+        public static DataSet AmbilDataSetDashboard()
+        {
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
 
-        /// <summary>Pastikan kolom printer ada di tabel Pengaturan (untuk DB lama).</summary>
+                DataSet ds = new DataSet("DashboardData");
+
+                // Query 1: ringkasan statistik (total penjualan, jumlah transaksi, stok menipis)
+                string sqlRingkasan = @"
+                    SELECT 
+                        ISNULL((SELECT SUM(Total) FROM Transaksi WHERE Status = 'Berhasil'), 0) AS TotalPenjualan,
+                        ISNULL((SELECT COUNT(*) FROM Transaksi WHERE Status = 'Berhasil'), 0)   AS JumlahTransaksi,
+                        ISNULL((SELECT COUNT(*) FROM Produk WHERE IsAktif = 1 AND Stok < 10), 0) AS StokMenipis";
+
+                SqlDataAdapter daRingkasan = new SqlDataAdapter(sqlRingkasan, conn);
+                daRingkasan.Fill(ds, "Ringkasan");
+
+                // Query 2: daftar produk stok menipis (untuk ditampilkan di dashboard)
+                string sqlProdukMenipis = @"
+                    SELECT p.Id, p.NamaProduk, p.Stok, p.Harga, k.NamaKategori AS Kategori
+                    FROM Produk p
+                    LEFT JOIN Kategori k ON p.KategoriId = k.Id
+                    WHERE p.IsAktif = 1 AND p.Stok < 10
+                    ORDER BY p.Stok ASC";
+
+                SqlDataAdapter daProduk = new SqlDataAdapter(sqlProdukMenipis, conn);
+                daProduk.Fill(ds, "StokMenipis");
+
+                return ds;
+            }
+        }
+
+        // ── PENGATURAN ──
+
+        // Pastikan kolom printer ada di tabel Pengaturan (untuk DB lama).
         public static void PastikanSkemaPengaturan()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -637,7 +747,7 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>Pastikan ada minimal satu baris Pengaturan agar UPDATE tidak gagal diam-diam.</summary>
+        // Pastikan ada minimal satu baris Pengaturan agar UPDATE tidak gagal diam-diam.
         public static void PastikanBarisPengaturan()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -664,6 +774,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi ApakahKolomAda
         private static bool ApakahKolomAda(SqlConnection conn, string tabel, string kolom, SqlTransaction? transaction = null)
         {
             string sql = "SELECT COL_LENGTH(@tabel, @kolom)";
@@ -676,13 +787,15 @@ namespace Mie_Permana
             return hasil != null && hasil != DBNull.Value;
         }
 
+        // Method untuk melakukan operasi TransaksiPunyaKolomAudit
         private static bool TransaksiPunyaKolomAudit(SqlConnection conn)
         {
+            // Method untuk melakukan operasi ApakahKolomAda
             return ApakahKolomAda(conn, "Transaksi", "WaktuDibatalkan")
                 && ApakahKolomAda(conn, "Transaksi", "DibatalkanOleh");
         }
 
-        /// <summary>Perbarui skema DB yang dibutuhkan fitur pengaturan & pembatalan transaksi.</summary>
+        // Perbarui skema DB yang dibutuhkan fitur pengaturan & pembatalan transaksi.
         public static void PastikanSkemaAplikasi()
         {
             try
@@ -697,6 +810,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi AmbilIdPengaturanUtama
         private static int AmbilIdPengaturanUtama(SqlConnection conn)
         {
             string sql = "SELECT TOP 1 Id FROM Pengaturan ORDER BY Id";
@@ -705,23 +819,22 @@ namespace Mie_Permana
             return hasil != null && hasil != DBNull.Value ? Convert.ToInt32(hasil) : 1;
         }
 
+        // Method untuk melakukan operasi MuatPengaturanKeAppData
         public static void MuatPengaturanKeAppData()
         {
             try
             {
                 PastikanSkemaPengaturan();
-                var row = AmbilPengaturan();
-                if (row == null) return;
+                var config = AmbilPengaturan();
+                if (config == null) return;
 
                 AppData.SetPengaturanToko(
-                    row["NamaToko"]?.ToString() ?? AppData.NamaToko,
-                    row["Alamat"]?.ToString() ?? AppData.AlamatToko,
-                    row["Telepon"]?.ToString() ?? AppData.TeleponToko);
+                    config.NamaToko,
+                    config.AlamatToko,
+                    config.TeleponToko);
 
-                if (row.Table.Columns.Contains("NamaPrinter"))
-                    AppData.NamaPrinter = row["NamaPrinter"]?.ToString() ?? string.Empty;
-                if (row.Table.Columns.Contains("UkuranKertas"))
-                    AppData.UkuranKertas = row["UkuranKertas"]?.ToString() ?? "80mm";
+                AppData.NamaPrinter = config.NamaPrinter;
+                AppData.UkuranKertas = config.UkuranKertas;
             }
             catch
             {
@@ -729,19 +842,35 @@ namespace Mie_Permana
             }
         }
 
-        public static DataRow? AmbilPengaturan()
+        // Method untuk melakukan operasi AmbilPengaturan
+        public static Pengaturan? AmbilPengaturan()
         {
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
                 PastikanSkemaPengaturan();
-                SqlDataAdapter da = new SqlDataAdapter("SELECT TOP 1 * FROM Pengaturan", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+                string sql = "SELECT TOP 1 Id, NamaToko, Alamat, Telepon, NamaPrinter, UkuranKertas FROM Pengaturan";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return new Pengaturan
+                        {
+                            Id = reader.GetInt32(0),
+                            NamaToko = reader.GetString(1),
+                            AlamatToko = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                            TeleponToko = reader.IsDBNull(3) ? "" : reader.GetString(3),
+                            NamaPrinter = reader.IsDBNull(4) ? "" : reader.GetString(4),
+                            UkuranKertas = reader.IsDBNull(5) ? "80mm" : reader.GetString(5)
+                        };
+                    }
+                    return null;
+                }
             }
         }
 
+        // Method untuk melakukan operasi TambahPengaturan
         public static int TambahPengaturan(string namaToko, string alamat, string telepon)
         {
             ValidasiPengaturanInput(namaToko, telepon);
@@ -762,6 +891,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi SimpanPengaturan
         public static bool SimpanPengaturan(string namaToko, string alamat, string telepon)
         {
             ValidasiPengaturanInput(namaToko, telepon);
@@ -785,6 +915,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusPengaturan
         public static bool HapusPengaturan(int id)
         {
             PastikanIdValid(id, nameof(id));
@@ -799,6 +930,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi SimpanPengaturanPrinter
         public static bool SimpanPengaturanPrinter(string namaPrinter, string ukuranKertas)
         {
             ukuranKertas = PastikanTeksWajib(ukuranKertas, nameof(ukuranKertas));
@@ -819,6 +951,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi UpdatePasswordPengguna
         public static bool UpdatePasswordPengguna(int penggunaId, string passwordBaru)
         {
             PastikanIdValid(penggunaId, nameof(penggunaId));
@@ -837,7 +970,7 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>Pastikan kolom audit pembatalan ada di tabel Transaksi (untuk DB lama).</summary>
+        // Pastikan kolom audit pembatalan ada di tabel Transaksi (untuk DB lama).
         public static void PastikanSkemaTransaksi()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -868,7 +1001,7 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>Batalkan transaksi berstatus Berhasil; status & audit disimpan di database, stok dikembalikan.</summary>
+        // Batalkan transaksi berstatus Berhasil; status & audit disimpan di database, stok dikembalikan.
         public static bool BatalkanTransaksi(string transaksiId, int dibatalkanOlehPenggunaId, out string pesanError)
         {
             pesanError = string.Empty;
@@ -977,32 +1110,17 @@ namespace Mie_Permana
             }
         }
 
-        // ══════════════════════════════════════════════════
-        //  LAPORAN — untuk Crystal Report / Print Preview
-        // ══════════════════════════════════════════════════
+        // ── LAPORAN — untuk Crystal Report / Print Preview ──
 
-        /// Ambil semua transaksi lengkap dengan nama kasir — dipakai oleh LaporanTransaksi
-        /// Kolom yang dikembalikan: Id, Waktu, Kasir, JumlahItem, Total, Status
-        public static DataTable AmbilSemuaTransaksiLengkap()
+        // Ambil semua transaksi lengkap dengan nama kasir — dipakai oleh LaporanTransaksi
+        // Kolom yang dikembalikan: Id, Waktu, Kasir, JumlahItem, Total, Status
+        public static List<Transaksi> AmbilSemuaTransaksiLengkap()
         {
-            using (SqlConnection conn = BuatKoneksi())
-            {
-                conn.Open();
-                string sql = @"SELECT t.Id, t.Waktu, u.NamaLengkap AS Kasir,
-                               t.JumlahItem, t.Total, t.Status
-                               FROM Transaksi t
-                               INNER JOIN Pengguna u ON t.PenggunaId = u.Id
-                               ORDER BY t.Waktu DESC";
-
-                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
-            }
+            return AmbilSemuaTransaksi();
         }
 
-        /// <summary>Ringkasan penjualan per kategori dalam rentang tanggal (untuk Crystal Report).</summary>
-        public static DataTable AmbilPenjualanPerKategori(DateTime mulai, DateTime selesai)
+        // Ringkasan penjualan per kategori dalam rentang tanggal (untuk Crystal Report).
+        public static List<KategoriPenjualan> AmbilPenjualanPerKategori(DateTime mulai, DateTime selesai)
         {
             using (SqlConnection conn = BuatKoneksi())
             {
@@ -1020,24 +1138,35 @@ namespace Mie_Permana
                                GROUP BY k.NamaKategori
                                ORDER BY TotalPenjualan DESC";
 
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@mulai", mulai);
-                cmd.Parameters.AddWithValue("@selesai", selesai);
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@mulai", mulai);
+                    cmd.Parameters.AddWithValue("@selesai", selesai);
 
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        var list = new List<KategoriPenjualan>();
+                        while (reader.Read())
+                        {
+                            list.Add(new KategoriPenjualan
+                            {
+                                Kategori = reader.IsDBNull(0) ? "" : reader.GetString(0),
+                                JumlahTransaksi = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1)),
+                                TotalQty = reader.IsDBNull(2) ? 0 : Convert.ToInt32(reader.GetValue(2)),
+                                TotalPenjualan = reader.IsDBNull(3) ? 0 : Convert.ToDecimal(reader.GetValue(3))
+                            });
+                        }
+                        return list;
+                    }
+                }
             }
         }
 
-        // ══════════════════════════════════════════════════
-        //  ARSIP LAPORAN — FileStream → VARBINARY(MAX) / FILESTREAM
-        // ══════════════════════════════════════════════════
+        // ── ARSIP LAPORAN — FileStream → VARBINARY(MAX) / FILESTREAM ──
 
-        /// <summary>
-        /// Simpan file laporan (hasil export) ke tabel LaporanArsip memakai stream byte.
-        /// </summary>
+        // Deskripsi:
+        // Simpan file laporan (hasil export) ke tabel LaporanArsip memakai stream byte.
+        
         public static int SimpanArsipLaporan(string namaFile, string jenisFile, int penggunaId, byte[] isiFile)
         {
             namaFile = PastikanTeksWajib(namaFile, nameof(namaFile));
@@ -1065,9 +1194,9 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>
-        /// Ambil isi arsip laporan dari database untuk ditulis ulang ke FileStream.
-        /// </summary>
+        // Deskripsi:
+        // Ambil isi arsip laporan dari database untuk ditulis ulang ke FileStream.
+        
         public static byte[]? AmbilArsipLaporan(int arsipId)
         {
             PastikanIdValid(arsipId, nameof(arsipId));
@@ -1086,9 +1215,9 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>
-        /// Daftar arsip laporan yang pernah disimpan (untuk restore / preview path).
-        /// </summary>
+        // Deskripsi:
+        // Daftar arsip laporan yang pernah disimpan (untuk restore / preview path).
+        
         public static DataTable AmbilDaftarArsipLaporan()
         {
             using (SqlConnection conn = BuatKoneksi())
@@ -1107,6 +1236,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi UpdateMetadataArsipLaporan
         public static bool UpdateMetadataArsipLaporan(int arsipId, string namaFile, string jenisFile)
         {
             PastikanIdValid(arsipId, nameof(arsipId));
@@ -1127,6 +1257,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusArsipLaporan
         public static bool HapusArsipLaporan(int arsipId)
         {
             PastikanIdValid(arsipId, nameof(arsipId));
@@ -1141,7 +1272,7 @@ namespace Mie_Permana
             }
         }
 
-        /// <summary>True jika status transaksi dibatalkan (tidak boleh cetak struk).</summary>
+        // True jika status transaksi dibatalkan (tidak boleh cetak struk).
         public static bool AdalahStatusDibatalkan(string? status)
         {
             string s = (status ?? string.Empty).Trim();
@@ -1149,18 +1280,18 @@ namespace Mie_Permana
                 || s.Equals("Batal", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Cek apakah transaksi boleh dicetak struknya.</summary>
+        // Cek apakah transaksi boleh dicetak struknya.
         public static bool BisaCetakStruk(string transaksiId, out string pesanError)
         {
             pesanError = string.Empty;
-            DataRow? header = AmbilHeaderStruk(transaksiId);
+            Transaksi? header = AmbilHeaderStruk(transaksiId);
             if (header == null)
             {
                 pesanError = "Transaksi tidak ditemukan.";
                 return false;
             }
 
-            string status = header["Status"]?.ToString() ?? "";
+            string status = header.Status;
             if (AdalahStatusDibatalkan(status))
             {
                 pesanError = "Transaksi berstatus Dibatalkan tidak dapat dicetak struk.";
@@ -1176,55 +1307,50 @@ namespace Mie_Permana
             return true;
         }
 
-        /// <summary>
-        /// Header struk: info transaksi + toko (Crystal Report receipt).
-        /// </summary>
-        public static DataRow? AmbilHeaderStruk(string transaksiId)
+        // Deskripsi:
+        // Header struk: info transaksi + toko (Crystal Report receipt).
+        
+        public static Transaksi? AmbilHeaderStruk(string transaksiId)
         {
-            using (SqlConnection conn = BuatKoneksi())
-            {
-                conn.Open();
-                string sql = @"SELECT t.Id, t.Waktu, u.NamaLengkap AS Kasir,
-                               t.Total, t.JumlahItem, t.Status,
-                               p.NamaToko, p.Alamat, p.Telepon
-                               FROM Transaksi t
-                               INNER JOIN Pengguna u ON t.PenggunaId = u.Id
-                               CROSS JOIN (SELECT TOP 1 NamaToko, Alamat, Telepon FROM Pengaturan) p
-                               WHERE t.Id = @id";
-
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@id", transaksiId);
-
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt.Rows.Count > 0 ? dt.Rows[0] : null;
-            }
+            return AmbilTransaksiById(transaksiId);
         }
 
-        /// <summary>
-        /// Ambil detail item untuk satu transaksi (untuk struk / nota)
-        /// Kolom: NamaProduk, Jumlah, HargaSatuan, Subtotal
-        public static DataTable AmbilDetailTransaksi(string transaksiId)
+        // Deskripsi:
+        // Ambil detail item untuk satu transaksi (untuk struk / nota)
+        // Kolom: NamaProduk, Jumlah, HargaSatuan, Subtotal
+        public static List<DetailTransaksi> AmbilDetailTransaksi(string transaksiId)
         {
             transaksiId = PastikanTeksWajib(transaksiId, nameof(transaksiId));
 
             using (SqlConnection conn = BuatKoneksi())
             {
                 conn.Open();
-                string sql = @"SELECT NamaProduk, Jumlah, HargaSatuan,
-                               (Jumlah * HargaSatuan) AS Subtotal
+                string sql = @"SELECT Id, ProdukId, NamaProduk, Jumlah, HargaSatuan
                                FROM DetailTransaksi
                                WHERE TransaksiId = @id
                                ORDER BY Id";
 
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@id", transaksiId);
-
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                return dt;
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", transaksiId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        var list = new List<DetailTransaksi>();
+                        while (reader.Read())
+                        {
+                            list.Add(new DetailTransaksi
+                            {
+                                Id = reader.GetInt32(0),
+                                ProdukId = reader.GetInt32(1),
+                                TransaksiId = transaksiId,
+                                NamaProduk = reader.GetString(2),
+                                Jumlah = reader.GetInt32(3),
+                                HargaSatuan = reader.GetInt32(4)
+                            });
+                        }
+                        return list;
+                    }
+                }
             }
         }
 
@@ -1279,6 +1405,7 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi HapusDetailTransaksi
         public static bool HapusDetailTransaksi(int id)
         {
             PastikanIdValid(id, nameof(id));
@@ -1294,7 +1421,7 @@ namespace Mie_Permana
         }
     }
 
-    /// Class untuk item keranjang yang akan disimpan ke DB
+    // Class untuk item keranjang yang akan disimpan ke DB
     public class ItemKeranjangDB
     {
         public int ProdukId { get; set; }

@@ -6,12 +6,12 @@ using System.Windows.Forms;
 
 namespace Mie_Permana
 {
-    /// <summary>
-    /// Crystal Report — laporan penjualan per kategori (filter tanggal).
-    /// </summary>
+    // Deskripsi:
+    // Crystal Report — laporan penjualan per kategori (filter tanggal).
+    
     public class LaporanPenjualanKategori
     {
-        private readonly DataTable _dt;
+        private readonly List<KategoriPenjualan> _dt;
         private readonly string _namaToko;
         private readonly string _alamatToko;
         private readonly string _teleponToko;
@@ -35,7 +35,7 @@ namespace Mie_Permana
         private static readonly Color ColorRowAlt = Color.FromArgb(252, 250, 248);
         private static readonly Color ColorBorder = Color.FromArgb(200, 195, 190);
 
-        public LaporanPenjualanKategori(DataTable dt, string namaToko, string alamatToko, string teleponToko,
+        public LaporanPenjualanKategori(List<KategoriPenjualan> dt, string namaToko, string alamatToko, string teleponToko,
             string? filterText = null)
         {
             _dt = dt;
@@ -46,6 +46,7 @@ namespace Mie_Permana
             _filterText = filterText;
         }
 
+        // Method untuk melakukan operasi TampilkanCrystalReport
         public void TampilkanCrystalReport(IWin32Window? owner = null)
         {
             _rowIndex = 0;
@@ -56,6 +57,7 @@ namespace Mie_Permana
             else frm.ShowDialog();
         }
 
+        // Method untuk melakukan operasi BuatPrintDocument
         private PrintDocument BuatPrintDocument()
         {
             var doc = new PrintDocument();
@@ -66,6 +68,7 @@ namespace Mie_Permana
             return doc;
         }
 
+        // Menangani event untuk OnPrintPage
         private void OnPrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics!;
@@ -113,20 +116,21 @@ namespace Mie_Permana
             y += 28;
 
             int rowH = 22, maxY = page.Bottom - MarginBottom - 60;
-            while (_rowIndex < _dt.Rows.Count && y + rowH < maxY)
+            while (_rowIndex < _dt.Count && y + rowH < maxY)
             {
-                DrawTableRow(g, x0, y, pageWidth, _dt.Rows[_rowIndex], _rowIndex % 2 == 1, rowH);
+                DrawTableRow(g, x0, y, pageWidth, _dt[_rowIndex], _rowIndex % 2 == 1, rowH);
                 y += rowH;
                 _rowIndex++;
             }
 
             g.DrawLine(new Pen(ColorBorder, 0.5f), x0, y, x0 + pageWidth, y);
-            bool isLastPage = _rowIndex >= _dt.Rows.Count;
+            bool isLastPage = _rowIndex >= _dt.Count;
             if (isLastPage) DrawSummary(g, x0, y + 12, pageWidth);
             DrawFooter(g, page, isLastPage);
             e.HasMorePages = !isLastPage;
         }
 
+        // Method untuk melakukan operasi DrawTableHeader
         private void DrawTableHeader(Graphics g, int x0, int y, int pageWidth)
         {
             g.FillRectangle(new SolidBrush(ColorAccent), x0, y, pageWidth, 28);
@@ -134,6 +138,7 @@ namespace Mie_Permana
             for (int i = 0; i < _colHeaders.Length; i++)
             {
                 g.DrawString(_colHeaders[i], FntHeader, Brushes.White,
+                    // Method untuk melakukan operasi RectangleF
                     new RectangleF(cx, y + 6, _colWidths[i] - 6, 20),
                     new StringFormat { Alignment = i >= 2 ? StringAlignment.Far : StringAlignment.Near,
                         LineAlignment = StringAlignment.Center });
@@ -141,17 +146,17 @@ namespace Mie_Permana
             }
         }
 
-        private void DrawTableRow(Graphics g, int x0, int y, int pageWidth, DataRow row, bool alt, int rowH)
+        // Method untuk melakukan operasi DrawTableRow
+        private void DrawTableRow(Graphics g, int x0, int y, int pageWidth, KategoriPenjualan row, bool alt, int rowH)
         {
             if (alt) g.FillRectangle(new SolidBrush(ColorRowAlt), x0, y, pageWidth, rowH);
 
-            decimal total = row["TotalPenjualan"] != DBNull.Value
-                ? Convert.ToDecimal(row["TotalPenjualan"]) : 0;
+            decimal total = row.TotalPenjualan;
             string[] vals = {
                 (_rowIndex + 1).ToString(),
-                row["Kategori"]?.ToString() ?? "",
-                row["JumlahTransaksi"]?.ToString() ?? "0",
-                row["TotalQty"]?.ToString() ?? "0",
+                row.Kategori,
+                row.JumlahTransaksi.ToString(),
+                row.TotalQty.ToString(),
                 AppData.FormatRupiah(total)
             };
 
@@ -160,6 +165,7 @@ namespace Mie_Permana
             {
                 Font fnt = i == 1 ? FntBodyBold : FntBody;
                 g.DrawString(vals[i], fnt, Brushes.Black,
+                    // Method untuk melakukan operasi RectangleF
                     new RectangleF(cx, y + 3, _colWidths[i] - 6, rowH - 4),
                     new StringFormat { Alignment = i >= 2 ? StringAlignment.Far : StringAlignment.Near,
                         LineAlignment = StringAlignment.Center });
@@ -167,16 +173,16 @@ namespace Mie_Permana
             }
         }
 
+        // Method untuk melakukan operasi DrawSummary
         private void DrawSummary(Graphics g, int x0, int y, int pageWidth)
         {
             decimal grandTotal = 0;
             int totalTrx = 0, totalQty = 0;
-            foreach (DataRow row in _dt.Rows)
+            foreach (var row in _dt)
             {
-                if (row["TotalPenjualan"] != DBNull.Value)
-                    grandTotal += Convert.ToDecimal(row["TotalPenjualan"]);
-                totalTrx += Convert.ToInt32(row["JumlahTransaksi"]);
-                totalQty += Convert.ToInt32(row["TotalQty"]);
+                grandTotal += row.TotalPenjualan;
+                totalTrx += row.JumlahTransaksi;
+                totalQty += row.TotalQty;
             }
 
             int boxW = 300, boxX = x0 + pageWidth - boxW;
@@ -189,6 +195,7 @@ namespace Mie_Permana
             g.DrawString("RINGKASAN PENJUALAN", FntSection, Brushes.Black, x0, y + 8);
         }
 
+        // Method untuk melakukan operasi DrawFooter
         private static void DrawFooter(Graphics g, Rectangle page, bool isLast)
         {
             int y = page.Bottom - 30;

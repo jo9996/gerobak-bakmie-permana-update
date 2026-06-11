@@ -1,4 +1,4 @@
-﻿namespace Mie_Permana
+namespace Mie_Permana
 {
     partial class InventoriControl
     {
@@ -10,6 +10,7 @@
         private System.Windows.Forms.Button btnTambah;
         private System.Windows.Forms.Button btnCetakLaporan;
         private System.Windows.Forms.Button btnExport;
+        private System.Windows.Forms.Button btnExportTxt;
         private System.Windows.Forms.TextBox txtCari;
         private System.Windows.Forms.ComboBox cboFilterKategori;
         private System.Windows.Forms.ComboBox cboUrut;
@@ -40,6 +41,7 @@
             btnTambah = new System.Windows.Forms.Button();
             btnCetakLaporan = new System.Windows.Forms.Button();
             btnExport = new System.Windows.Forms.Button();
+            btnExportTxt = new System.Windows.Forms.Button();
             txtCari = new System.Windows.Forms.TextBox();
             cboFilterKategori = new System.Windows.Forms.ComboBox();
             cboUrut = new System.Windows.Forms.ComboBox();
@@ -127,6 +129,22 @@
             btnExport.Text = "Export CSV";
             btnExport.UseVisualStyleBackColor = false;
             btnExport.Click += new System.EventHandler(btnExport_Click);
+            // 
+            // btnExportTxt
+            // 
+            btnExportTxt.BackColor = System.Drawing.Color.White;
+            btnExportTxt.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnExportTxt.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(226, 221, 216);
+            btnExportTxt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnExportTxt.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnExportTxt.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnExportTxt.Location = new System.Drawing.Point(398, 28);
+            btnExportTxt.Name = "btnExportTxt";
+            btnExportTxt.Size = new System.Drawing.Size(110, 34);
+            btnExportTxt.TabIndex = 11;
+            btnExportTxt.Text = "Export TXT";
+            btnExportTxt.UseVisualStyleBackColor = false;
+            btnExportTxt.Click += new System.EventHandler(btnExportTxt_Click);
             // 
             // txtCari
             // 
@@ -279,6 +297,7 @@
             Controls.Add(btnTambah);
             Controls.Add(btnCetakLaporan);
             Controls.Add(btnExport);
+            Controls.Add(btnExportTxt);
             Controls.Add(txtCari);
             Controls.Add(cboFilterKategori);
             Controls.Add(cboUrut);

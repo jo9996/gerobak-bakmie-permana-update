@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -46,12 +46,11 @@ namespace Mie_Permana
         {
             try
             {
-                DataTable dtKat = DatabaseHelper.AmbilSemuaKategori();
+                var dtKat = DatabaseHelper.AmbilSemuaKategori();
 
                 // === IMPLEMENTASI LINQ ===
-                // Mengambil nilai kolom "NamaKategori" dari semua baris, lalu mengubahnya jadi Array/List
-                var listKategori = dtKat.AsEnumerable()
-                                        .Select(row => row.Field<string>("NamaKategori"))
+                // Mengambil nilai kolom "NamaKategori" dari semua objek, lalu mengubahnya jadi Array/List
+                var listKategori = dtKat.Select(k => k.NamaKategori)
                                         .Where(namaKategori => !string.IsNullOrWhiteSpace(namaKategori))
                                         .Cast<object>()
                                         .ToArray();
@@ -124,6 +123,7 @@ namespace Mie_Permana
                 e.Handled = true; // e.Handled = true → karakter tidak diteruskan ke textbox
         }
 
+        // Menangani event untuk label1_Click
         private void label1_Click(object sender, EventArgs e)
         {
 

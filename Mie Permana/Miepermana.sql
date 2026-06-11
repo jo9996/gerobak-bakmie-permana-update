@@ -207,3 +207,10 @@ GO
 -- Preview data laporan (sama yang dipakai tombol Cetak di aplikasi)
 SELECT * FROM dbo.vw_LaporanTransaksi ORDER BY Waktu DESC;
 GO
+
+-- ── INDEX UTILITY (Optimasi Performa) ────────────────────
+CREATE NONCLUSTERED INDEX IX_Produk_KategoriId ON dbo.Produk(KategoriId);
+CREATE NONCLUSTERED INDEX IX_Transaksi_PenggunaId ON dbo.Transaksi(PenggunaId);
+CREATE NONCLUSTERED INDEX IX_DetailTransaksi_TransaksiId ON dbo.DetailTransaksi(TransaksiId);
+CREATE NONCLUSTERED INDEX IX_DetailTransaksi_ProdukId ON dbo.DetailTransaksi(ProdukId);
+GO
