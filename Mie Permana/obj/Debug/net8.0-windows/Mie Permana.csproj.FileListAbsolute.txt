@@ -658,3 +658,78 @@ c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v8\Mie Permana\Mie Permana\
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v8\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.pdb
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v8\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.genruntimeconfig.cache
 c:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v8\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\ref\Mie Permana.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanInventori_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanPenjualanKategori_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\LaporanTransaksi_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\StrukPembayaran_Design.rpt
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanInventoriSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanPenjualanKategoriSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\LaporanTransaksiSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Reports\Schemas\StrukPembayaranSchema.xsd
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Mie Permana.exe
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Mie Permana.deps.json
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Mie Permana.runtimeconfig.json
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Mie Permana.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Mie Permana.pdb
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Bcl.Cryptography.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Data.SqlClient.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Data.SqlClient.Extensions.Abstractions.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Data.SqlClient.Internal.Logging.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.Caching.Memory.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.Options.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.Extensions.Primitives.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Abstractions.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Logging.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Protocols.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.IdentityModel.Tokens.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\Microsoft.SqlServer.Server.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\System.Configuration.ConfigurationManager.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\System.Diagnostics.EventLog.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\System.IdentityModel.Tokens.Jwt.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\System.Security.Cryptography.Pkcs.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\cs\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\de\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\es\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\fr\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\it\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\ja\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\ko\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\pl\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\pt-BR\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\ru\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\tr\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\zh-Hans\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\zh-Hant\Microsoft.Data.SqlClient.resources.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\unix\lib\net8.0\Microsoft.Data.SqlClient.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win\lib\net8.0\Microsoft.Data.SqlClient.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win\lib\net8.0\System.Diagnostics.EventLog.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\bin\Debug\net8.0-windows\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.csproj.AssemblyReference.cache
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.FrmProdukDB.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.InventoriControl.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.KasirControl.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.Login.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.panelMain.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.PengaturanControl.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.RiwayatControl.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie_Permana.utama.resources
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.csproj.GenerateResource.cache
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.GeneratedMSBuildEditorConfig.editorconfig
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.AssemblyInfoInputs.cache
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.AssemblyInfo.cs
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.csproj.CoreCompileInputs.cache
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.sourcelink.json
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Perm.0F4CC875.Up2Date
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\refint\Mie Permana.dll
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.pdb
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\Mie Permana.genruntimeconfig.cache
+C:\Vispro\Mie_Permana_Week11\Mie Permana\Mie Permana-v9\Mie Permana\Mie Permana\obj\Debug\net8.0-windows\ref\Mie Permana.dll

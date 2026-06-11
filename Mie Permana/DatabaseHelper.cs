@@ -725,6 +725,47 @@ namespace Mie_Permana
             }
         }
 
+        // Ambil data total penjualan harian untuk chart (Senin s/d Minggu)
+        public static int[] AmbilDataChartMingguan(DateTime startOfWeek)
+        {
+            int[] data = new int[7];
+            DateTime endOfWeek = startOfWeek.AddDays(7); // exclusive upper bound
+
+            using (SqlConnection conn = BuatKoneksi())
+            {
+                conn.Open();
+                string sql = @"SELECT CAST(Waktu AS DATE) AS Tanggal, ISNULL(SUM(Total), 0) AS TotalHarian
+                               FROM Transaksi
+                               WHERE Status = 'Berhasil'
+                                 AND Waktu >= @mulai AND Waktu < @selesai
+                               GROUP BY CAST(Waktu AS DATE)";
+
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@mulai", startOfWeek);
+                    cmd.Parameters.AddWithValue("@selesai", endOfWeek);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        var dict = new Dictionary<DateTime, int>();
+                        while (reader.Read())
+                        {
+                            DateTime tgl = reader.GetDateTime(0).Date;
+                            int total = Convert.ToInt32(reader.GetDecimal(1));
+                            dict[tgl] = total;
+                        }
+
+                        for (int i = 0; i < 7; i++)
+                        {
+                            DateTime targetDate = startOfWeek.AddDays(i).Date;
+                            data[i] = dict.TryGetValue(targetDate, out int val) ? val : 0;
+                        }
+                    }
+                }
+            }
+            return data;
+        }
+
         // ── PENGATURAN ──
 
         // Pastikan kolom printer ada di tabel Pengaturan (untuk DB lama).

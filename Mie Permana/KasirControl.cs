@@ -409,6 +409,13 @@ namespace Mie_Permana
                     TampilkanKeranjang();
                     TampilkanGridMenu();
 
+                    // Refresh dashboard jika sedang terbuka
+                    var frmUtama = Application.OpenForms.Cast<Form>().OfType<utama>().FirstOrDefault();
+                    if (frmUtama != null)
+                    {
+                        frmUtama.MuatStatistik();
+                    }
+
                     try
                     {
                         CrystalReportService.CetakStruk(trxId, bayar, kembalian, PemilikDialog());

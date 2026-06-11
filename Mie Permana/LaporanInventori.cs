@@ -17,7 +17,7 @@ namespace Mie_Permana
         private readonly string _teleponToko;
         private readonly DateTime _tanggalCetak;
         private readonly string? _filterText;
-
+        
         private int _rowIndex;
 
         private const int MarginLeft = 60, MarginRight = 60, MarginTop = 50, MarginBottom = 60;

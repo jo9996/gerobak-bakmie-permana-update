@@ -221,6 +221,13 @@ namespace Mie_Permana
                     MessageBoxIcon.Information);
 
                 MuatDataGrid();
+
+                // Refresh dashboard jika sedang terbuka
+                var frmUtama = Application.OpenForms.Cast<Form>().OfType<utama>().FirstOrDefault();
+                if (frmUtama != null)
+                {
+                    frmUtama.MuatStatistik();
+                }
             }
             catch (Exception ex)
             {

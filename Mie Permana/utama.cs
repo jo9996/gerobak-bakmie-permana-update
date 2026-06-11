@@ -58,7 +58,7 @@ namespace Mie_Permana
 
         // Query database via DataSet dan update 3 label KPI + list transaksi
         // Menggunakan DataSet berisi 2 DataTable: Ringkasan + StokMenipis
-        private void MuatStatistik()
+        public void MuatStatistik()
         {
             try
             {
@@ -72,6 +72,15 @@ namespace Mie_Permana
                 lblTotalPenjualan.Text = AppData.FormatRupiah(Convert.ToDecimal(baris["TotalPenjualan"]));
                 lblTotalPesanan.Text = Convert.ToInt32(baris["JumlahTransaksi"]).ToString();
                 lblStokMenipis.Text = Convert.ToInt32(baris["StokMenipis"]) + " Item";
+
+                // Hitung tanggal hari Senin di minggu ini
+                DateTime today = DateTime.Today;
+                int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
+                DateTime startOfWeek = today.AddDays(-diff).Date;
+
+                // Muat data chart dari database
+                AppData.ArrDataChart = DatabaseHelper.AmbilDataChartMingguan(startOfWeek);
+                pnlGrafik.Invalidate();
 
                 MuatTransaksiTerakhir();
             }
@@ -132,14 +141,17 @@ namespace Mie_Permana
         // Dipanggil otomatis Windows saat pnlGrafik perlu digambar ulang
         private void pnlGrafik_Paint(object sender, PaintEventArgs e)
         {
-            GambarGrafik(e.Graphics);
+            GambarGrafik(e.Graphics, pnlGrafik.Width, pnlGrafik.Height);
         }
 
-        // Gambar bar chart 7 hari dengan GDI+ - skala otomatis terhadap nilai tertinggi
-        private static void GambarGrafik(Graphics g)
+        // Gambar bar chart 7 hari dengan GDI+ - skala otomatis terhadap nilai tertinggi & ukuran panel
+        private static void GambarGrafik(Graphics g, int width, int height)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            int kiri = 40, atas = 16, bawah = 220, kanan = 510;
+            int kiri = 40;
+            int atas = 20;
+            int bawah = height - 25; // menyisakan ruang untuk label hari
+            int kanan = width - 20;  // menyisakan margin kanan
             int H = bawah - atas;
 
             if (AppData.ArrDataChart == null || AppData.ArrDataChart.Length == 0) return;
@@ -157,7 +169,7 @@ namespace Mie_Permana
             for (int i = 0; i < n; i++)
             {
                 float rasio = (float)AppData.ArrDataChart[i] / maks;
-                int tinggi = (int)(H * rasio * 0.88f);
+                int tinggi = (int)(H * rasio * 0.85f); // dikurangi sedikit agar nilai diatas bar tidak menembus batas atas
                 int x = kiri + i * (bw + 12);
                 int y = bawah - tinggi;
 
@@ -168,19 +180,21 @@ namespace Mie_Permana
                 // Label hari di bawah bar
                 using (var bt = new SolidBrush(Color.FromArgb(136, 136, 136)))
                     g.DrawString(AppData.ArrLabelHari[i], new Font("Segoe UI", 8F), bt,
-                        // Method untuk melakukan operasi RectangleF
                         new RectangleF(x - 2, bawah + 6, bw + 4, 16),
                         new StringFormat { Alignment = StringAlignment.Center });
 
                 // Nilai di atas bar
                 if (AppData.ArrDataChart[i] > 0)
+                {
+                    string teksNilai = AppData.ArrDataChart[i] >= 1000 
+                        ? (AppData.ArrDataChart[i] / 1000) + "k" 
+                        : AppData.ArrDataChart[i].ToString();
                     using (var bv = new SolidBrush(Color.FromArgb(232, 71, 10)))
-                        g.DrawString((AppData.ArrDataChart[i] / 1000) + "k",
-                            // Method untuk melakukan operasi Font
+                        g.DrawString(teksNilai,
                             new Font("Segoe UI", 7.5F, FontStyle.Bold), bv,
-                            // Method untuk melakukan operasi RectangleF
                             new RectangleF(x - 2, y - 18, bw + 4, 16),
                             new StringFormat { Alignment = StringAlignment.Center });
+                }
             }
         }
     }
